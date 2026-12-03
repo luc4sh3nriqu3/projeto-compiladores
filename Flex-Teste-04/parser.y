@@ -69,6 +69,42 @@ void check_function(const char *name, int line)
     if (symbol == NULL || symbol->type != TYPE_FUNCTION)
         semantic_error(name, line);
 }
+
+void check_function_call(const char *name, int line, int arg_count)
+{
+    /* Funcao predefinida input() */
+    if (strcmp(name, "input") == 0) {
+        if (arg_count != 0)
+            semantic_error(name, line);
+
+        return;
+    }
+
+    /* Funcao predefinida output() */
+    if (strcmp(name, "output") == 0) {
+        if (arg_count != 1)
+            semantic_error(name, line);
+
+        return;
+    }
+
+    /* Excecao prevista para main */
+    if (strcmp(name, "main") == 0)
+        return;
+
+    Symbol *symbol = lookup_symbol(name, "global");
+
+    if (symbol == NULL || symbol->type != TYPE_FUNCTION) {
+        semantic_error(name, line);
+        return;
+    }
+
+    /* Verifica quantidade de argumentos */
+    if (arg_count != symbol->param_count) {
+        semantic_error(name, line);
+    }
+}
+
 %}
 
 /* Valores transmitidos pelo lexer */
@@ -97,6 +133,7 @@ void check_function(const char *name, int line)
 %token ERR
 
 %type <type> tipo_especificador
+%type <num> args arg_lista
 
 /* Precedencia do ELSE */
 %nonassoc LOWER_THAN_ELSE
@@ -359,21 +396,33 @@ fator
 ativacao
     : ID OPENPAR args CLOSEPAR
       {
-          check_function($1.name, $1.line);
+          check_function_call($1.name, $1.line, $3);
           free($1.name);
       }
     ;
 
 args
     : arg_lista
+      {
+          $$ = $1;
+      }
     | /* vazio */
+      {
+          $$ = 0;
+      }
     ;
 
 arg_lista
     : arg_lista COMMA expressao
+      {
+          $$ = $1 + 1;
+      }
     | expressao
+      {
+          $$ = 1;
+      }
     ;
-
+    
 %%
 
 void yyerror(const char *s)

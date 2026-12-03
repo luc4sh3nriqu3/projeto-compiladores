@@ -139,7 +139,43 @@ void check_function(const char *name, int line)
         semantic_error(name, line);
 }
 
-#line 143 "parser.tab.c"
+void check_function_call(const char *name, int line, int arg_count)
+{
+    /* Funcao predefinida input() */
+    if (strcmp(name, "input") == 0) {
+        if (arg_count != 0)
+            semantic_error(name, line);
+
+        return;
+    }
+
+    /* Funcao predefinida output() */
+    if (strcmp(name, "output") == 0) {
+        if (arg_count != 1)
+            semantic_error(name, line);
+
+        return;
+    }
+
+    /* Excecao prevista para main */
+    if (strcmp(name, "main") == 0)
+        return;
+
+    Symbol *symbol = lookup_symbol(name, "global");
+
+    if (symbol == NULL || symbol->type != TYPE_FUNCTION) {
+        semantic_error(name, line);
+        return;
+    }
+
+    /* Verifica quantidade de argumentos */
+    if (arg_count != symbol->param_count) {
+        semantic_error(name, line);
+    }
+}
+
+
+#line 179 "parser.tab.c"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -618,13 +654,13 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int16 yyrline[] =
 {
-       0,   110,   110,   114,   115,   119,   120,   124,   141,   160,
-     165,   173,   172,   197,   198,   202,   203,   207,   232,   259,
-     263,   264,   268,   269,   273,   274,   275,   276,   277,   281,
-     282,   286,   287,   291,   295,   296,   300,   301,   305,   311,
-     319,   320,   324,   325,   326,   327,   328,   329,   333,   334,
-     338,   339,   343,   344,   348,   349,   353,   354,   355,   356,
-     360,   368,   369,   373,   374
+       0,   147,   147,   151,   152,   156,   157,   161,   178,   197,
+     202,   210,   209,   234,   235,   239,   240,   244,   269,   296,
+     300,   301,   305,   306,   310,   311,   312,   313,   314,   318,
+     319,   323,   324,   328,   332,   333,   337,   338,   342,   348,
+     356,   357,   361,   362,   363,   364,   365,   366,   370,   371,
+     375,   376,   380,   381,   385,   386,   390,   391,   392,   393,
+     397,   405,   410,   416,   420
 };
 #endif
 
@@ -1256,7 +1292,7 @@ yyreduce:
   switch (yyn)
     {
   case 7: /* var_declaracao: tipo_especificador ID EOL  */
-#line 125 "parser.y"
+#line 162 "parser.y"
       {
           if (!insert_symbol(
                   (yyvsp[-1].id).name,
@@ -1272,11 +1308,11 @@ yyreduce:
 
           free((yyvsp[-1].id).name);
       }
-#line 1276 "parser.tab.c"
+#line 1312 "parser.tab.c"
     break;
 
   case 8: /* var_declaracao: tipo_especificador ID OPENKEY NUM CLOSEKEY EOL  */
-#line 142 "parser.y"
+#line 179 "parser.y"
       {
           if (!insert_symbol(
                   (yyvsp[-4].id).name,
@@ -1292,27 +1328,27 @@ yyreduce:
 
           free((yyvsp[-4].id).name);
       }
-#line 1296 "parser.tab.c"
+#line 1332 "parser.tab.c"
     break;
 
   case 9: /* tipo_especificador: INT  */
-#line 161 "parser.y"
+#line 198 "parser.y"
       {
           (yyval.type) = TYPE_INT;
       }
-#line 1304 "parser.tab.c"
+#line 1340 "parser.tab.c"
     break;
 
   case 10: /* tipo_especificador: VOID  */
-#line 166 "parser.y"
+#line 203 "parser.y"
       {
           (yyval.type) = TYPE_VOID;
       }
-#line 1312 "parser.tab.c"
+#line 1348 "parser.tab.c"
     break;
 
   case 11: /* $@1: %empty  */
-#line 173 "parser.y"
+#line 210 "parser.y"
       {
           if (!insert_symbol(
                   (yyvsp[0].id).name,
@@ -1330,19 +1366,19 @@ yyreduce:
 
           free((yyvsp[0].id).name);
       }
-#line 1334 "parser.tab.c"
+#line 1370 "parser.tab.c"
     break;
 
   case 12: /* fun_declaracao: tipo_especificador ID $@1 OPENPAR params CLOSEPAR composto_decl  */
-#line 191 "parser.y"
+#line 228 "parser.y"
       {
           strcpy(current_scope, "global");
       }
-#line 1342 "parser.tab.c"
+#line 1378 "parser.tab.c"
     break;
 
   case 17: /* param: tipo_especificador ID  */
-#line 208 "parser.y"
+#line 245 "parser.y"
       {
           if (!insert_symbol(
                   (yyvsp[0].id).name,
@@ -1366,11 +1402,11 @@ yyreduce:
 
           free((yyvsp[0].id).name);
       }
-#line 1370 "parser.tab.c"
+#line 1406 "parser.tab.c"
     break;
 
   case 18: /* param: tipo_especificador ID OPENKEY CLOSEKEY  */
-#line 233 "parser.y"
+#line 270 "parser.y"
       {
           if (!insert_symbol(
                   (yyvsp[-2].id).name,
@@ -1394,38 +1430,70 @@ yyreduce:
 
           free((yyvsp[-2].id).name);
       }
-#line 1398 "parser.tab.c"
+#line 1434 "parser.tab.c"
     break;
 
   case 38: /* var: ID  */
-#line 306 "parser.y"
+#line 343 "parser.y"
       {
           check_variable((yyvsp[0].id).name, (yyvsp[0].id).line);
           free((yyvsp[0].id).name);
       }
-#line 1407 "parser.tab.c"
+#line 1443 "parser.tab.c"
     break;
 
   case 39: /* var: ID OPENKEY expressao CLOSEKEY  */
-#line 312 "parser.y"
+#line 349 "parser.y"
       {
           check_variable((yyvsp[-3].id).name, (yyvsp[-3].id).line);
           free((yyvsp[-3].id).name);
       }
-#line 1416 "parser.tab.c"
+#line 1452 "parser.tab.c"
     break;
 
   case 60: /* ativacao: ID OPENPAR args CLOSEPAR  */
-#line 361 "parser.y"
+#line 398 "parser.y"
       {
-          check_function((yyvsp[-3].id).name, (yyvsp[-3].id).line);
+          check_function_call((yyvsp[-3].id).name, (yyvsp[-3].id).line, (yyvsp[-1].num));
           free((yyvsp[-3].id).name);
       }
-#line 1425 "parser.tab.c"
+#line 1461 "parser.tab.c"
+    break;
+
+  case 61: /* args: arg_lista  */
+#line 406 "parser.y"
+      {
+          (yyval.num) = (yyvsp[0].num);
+      }
+#line 1469 "parser.tab.c"
+    break;
+
+  case 62: /* args: %empty  */
+#line 410 "parser.y"
+      {
+          (yyval.num) = 0;
+      }
+#line 1477 "parser.tab.c"
+    break;
+
+  case 63: /* arg_lista: arg_lista COMMA expressao  */
+#line 417 "parser.y"
+      {
+          (yyval.num) = (yyvsp[-2].num) + 1;
+      }
+#line 1485 "parser.tab.c"
+    break;
+
+  case 64: /* arg_lista: expressao  */
+#line 421 "parser.y"
+      {
+          (yyval.num) = 1;
+      }
+#line 1493 "parser.tab.c"
     break;
 
 
-#line 1429 "parser.tab.c"
+#line 1497 "parser.tab.c"
 
       default: break;
     }
@@ -1618,7 +1686,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 377 "parser.y"
+#line 426 "parser.y"
 
 
 void yyerror(const char *s)

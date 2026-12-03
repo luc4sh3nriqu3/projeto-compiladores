@@ -224,10 +224,10 @@ Nonterminals, with rules where they appear
     ativacao (60)
         on left: 59
         on right: 57
-    args (61)
+    args <num> (61)
         on left: 60 61
         on right: 59
-    arg_lista (62)
+    arg_lista <num> (62)
         on left: 62 63
         on right: 60 62
 
