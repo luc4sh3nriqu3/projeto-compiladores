@@ -194,40 +194,40 @@ Nonterminals, with rules where they appear
     retorno_decl (50)
         on left: 33 34
         on right: 27
-    expressao (51)
+    expressao <expr> (51)
         on left: 35 36
         on right: 28 30 31 32 34 35 38 55 62 63
-    var (52)
+    var <expr> (52)
         on left: 37 38
         on right: 35 56
-    simples_expressao (53)
+    simples_expressao <expr> (53)
         on left: 39 40
         on right: 36
     relacional (54)
         on left: 41 42 43 44 45 46
         on right: 39
-    soma_expressao (55)
+    soma_expressao <expr> (55)
         on left: 47 48
         on right: 39 40 47
     soma (56)
         on left: 49 50
         on right: 47
-    termo (57)
+    termo <expr> (57)
         on left: 51 52
         on right: 47 48 51
     mult (58)
         on left: 53 54
         on right: 51
-    fator (59)
+    fator <expr> (59)
         on left: 55 56 57 58
         on right: 51 52
-    ativacao (60)
+    ativacao <expr> (60)
         on left: 59
         on right: 57
-    args <num> (61)
+    args <args> (61)
         on left: 60 61
         on right: 59
-    arg_lista <num> (62)
+    arg_lista <args> (62)
         on left: 62 63
         on right: 60 62
 

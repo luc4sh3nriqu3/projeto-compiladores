@@ -1,4 +1,8 @@
 
+%code requires {
+    #include "symbol_table.h"
+}
+
 %{
 #include <stdio.h>
 #include <stdlib.h>
@@ -19,6 +23,10 @@ char current_scope[MAX_SCOPE] = "global";
 /* Contador de erros semanticos */
 int semantic_errors = 0;
 
+/* Indica se a funcao atual foi cadastrada */
+int current_function_registered = 0;
+
+
 /* Registra um erro semantico */
 void semantic_error(const char *identifier, int line)
 {
@@ -29,6 +37,7 @@ void semantic_error(const char *identifier, int line)
 
     semantic_errors++;
 }
+
 
 /* Procura no escopo atual e depois no global */
 Symbol* lookup_visible_symbol(const char *name)
@@ -46,68 +55,160 @@ Symbol* lookup_visible_symbol(const char *name)
     return NULL;
 }
 
-/* Verifica se uma variavel foi declarada */
-void check_variable(const char *name, int line)
+
+/* Verifica se uma expressao e um inteiro escalar */
+void check_int_scalar(ExprInfo expr, const char *identifier)
 {
+    if (expr.type != TYPE_INT || expr.is_array) {
+        semantic_error(identifier, expr.line);
+    }
+}
+
+
+/* Obtém as informacoes de uma variavel */
+ExprInfo resolve_variable(const char *name, int line)
+{
+    ExprInfo result;
+
+    result.type = TYPE_INT;
+    result.is_array = 0;
+    result.line = line;
+
     Symbol *symbol = lookup_visible_symbol(name);
 
-    if (symbol == NULL || symbol->type == TYPE_FUNCTION)
+    if (symbol == NULL || symbol->type == TYPE_FUNCTION) {
         semantic_error(name, line);
+        return result;
+    }
+
+    result.type = symbol->type;
+    result.is_array = symbol->is_array;
+
+    return result;
 }
 
-/* Verifica se uma funcao foi declarada */
-void check_function(const char *name, int line)
+
+/* Verifica acesso a um vetor */
+ExprInfo resolve_array_access(
+    const char *name,
+    int line,
+    ExprInfo index
+)
 {
-    Symbol *symbol = lookup_symbol(name, "global");
+    ExprInfo result;
 
-    /* Funcoes predefinidas */
-    if (strcmp(name, "input") == 0 ||
-        strcmp(name, "output") == 0 ||
-        strcmp(name, "main") == 0)
-        return;
+    result.type = TYPE_INT;
+    result.is_array = 0;
+    result.line = line;
 
-    if (symbol == NULL || symbol->type != TYPE_FUNCTION)
+    Symbol *symbol = lookup_visible_symbol(name);
+
+    if (symbol == NULL || symbol->type == TYPE_FUNCTION) {
         semantic_error(name, line);
+        return result;
+    }
+
+    if (!symbol->is_array) {
+        semantic_error(name, line);
+    }
+
+    check_int_scalar(index, name);
+
+    result.type = symbol->type;
+
+    return result;
 }
 
-void check_function_call(const char *name, int line, int arg_count)
+
+/* Verifica uma chamada de funcao */
+ExprInfo check_function_call(
+    const char *name,
+    int line,
+    ArgList args
+)
 {
+    ExprInfo result;
+
+    result.type = TYPE_INT;
+    result.is_array = 0;
+    result.line = line;
+
     /* Funcao predefinida input() */
     if (strcmp(name, "input") == 0) {
-        if (arg_count != 0)
+
+        if (args.count != 0)
             semantic_error(name, line);
 
-        return;
+        result.type = TYPE_INT;
+
+        return result;
     }
 
     /* Funcao predefinida output() */
     if (strcmp(name, "output") == 0) {
-        if (arg_count != 1)
+
+        if (args.count != 1) {
+            semantic_error(name, line);
+        }
+
+        if (args.count > 0) {
+            check_int_scalar(args.items[0], name);
+        }
+
+        result.type = TYPE_VOID;
+
+        return result;
+    }
+
+    /* Excecao prevista para main() */
+    if (strcmp(name, "main") == 0) {
+
+        if (args.count != 0)
             semantic_error(name, line);
 
-        return;
+        result.type = TYPE_VOID;
+
+        return result;
     }
 
-    /* Excecao prevista para main */
-    if (strcmp(name, "main") == 0)
-        return;
+    Symbol *function = lookup_symbol(name, "global");
 
-    Symbol *symbol = lookup_symbol(name, "global");
+    if (function == NULL ||
+        function->type != TYPE_FUNCTION) {
 
-    if (symbol == NULL || symbol->type != TYPE_FUNCTION) {
         semantic_error(name, line);
-        return;
+        return result;
     }
 
-    /* Verifica quantidade de argumentos */
-    if (arg_count != symbol->param_count) {
+    /* Verifica a quantidade de argumentos */
+    if (args.count != function->param_count) {
         semantic_error(name, line);
     }
+
+    /* Verifica os tipos dos argumentos */
+    int limit = args.count;
+
+    if (limit > function->param_count)
+        limit = function->param_count;
+
+    for (int i = 0; i < limit; i++) {
+
+        if (args.items[i].type != function->param_types[i] ||
+            args.items[i].is_array != function->param_is_array[i]) {
+
+            semantic_error(name, line);
+        }
+    }
+
+    result.type = function->return_type;
+
+    return result;
 }
 
 %}
 
-/* Valores transmitidos pelo lexer */
+
+/* Valores semanticos */
 %union {
     struct {
         char *name;
@@ -116,10 +217,15 @@ void check_function_call(const char *name, int line, int arg_count)
 
     int num;
     int type;
+
+    ExprInfo expr;
+    ArgList args;
 }
+
 
 /* Tokens */
 %token FIM 0
+
 %token IF ELSE INT RET VOID WHILE
 
 %token <id> ID
@@ -132,8 +238,21 @@ void check_function_call(const char *name, int line, int arg_count)
 %token OPENCOL CLOSECOL OPENKEY CLOSEKEY OPENPAR CLOSEPAR
 %token ERR
 
+
+/* Tipos dos nao terminais */
 %type <type> tipo_especificador
-%type <num> args arg_lista
+
+%type <expr> expressao
+%type <expr> var
+%type <expr> simples_expressao
+%type <expr> soma_expressao
+%type <expr> termo
+%type <expr> fator
+%type <expr> ativacao
+
+%type <args> args
+%type <args> arg_lista
+
 
 /* Precedencia do ELSE */
 %nonassoc LOWER_THAN_ELSE
@@ -143,23 +262,30 @@ void check_function_call(const char *name, int line, int arg_count)
 
 %%
 
+
 programa
     : declaracao_lista
     ;
+
 
 declaracao_lista
     : declaracao_lista declaracao
     | declaracao
     ;
 
+
 declaracao
     : var_declaracao
     | fun_declaracao
     ;
 
+
 var_declaracao
     : tipo_especificador ID EOL
       {
+          if ($1 == TYPE_VOID)
+              semantic_error($2.name, $2.line);
+
           if (!insert_symbol(
                   $2.name,
                   (SymbolType)$1,
@@ -177,6 +303,12 @@ var_declaracao
 
     | tipo_especificador ID OPENKEY NUM CLOSEKEY EOL
       {
+          if ($1 == TYPE_VOID)
+              semantic_error($2.name, $2.line);
+
+          if ($4 <= 0)
+              semantic_error($2.name, $2.line);
+
           if (!insert_symbol(
                   $2.name,
                   (SymbolType)$1,
@@ -193,6 +325,7 @@ var_declaracao
       }
     ;
 
+
 tipo_especificador
     : INT
       {
@@ -205,44 +338,67 @@ tipo_especificador
       }
     ;
 
+
 fun_declaracao
     : tipo_especificador ID
       {
-          if (!insert_symbol(
+          current_function_registered =
+              insert_symbol(
                   $2.name,
                   TYPE_FUNCTION,
                   "global",
                   0,
                   0,
                   $2.line,
-                  0))
-          {
+                  0
+              );
+
+          if (!current_function_registered) {
               semantic_error($2.name, $2.line);
           }
+          else {
+              set_function_return_type(
+                  $2.name,
+                  (SymbolType)$1
+              );
+          }
 
-          snprintf(current_scope, MAX_SCOPE, "%s", $2.name);
+          snprintf(
+              current_scope,
+              MAX_SCOPE,
+              "%s",
+              $2.name
+          );
 
           free($2.name);
       }
       OPENPAR params CLOSEPAR composto_decl
       {
           strcpy(current_scope, "global");
+
+          current_function_registered = 0;
       }
     ;
+
 
 params
     : param_lista
     | VOID
     ;
 
+
 param_lista
     : param_lista COMMA param
     | param
     ;
 
+
 param
     : tipo_especificador ID
       {
+          if ($1 == TYPE_VOID)
+              semantic_error($2.name, $2.line);
+
           if (!insert_symbol(
                   $2.name,
                   (SymbolType)$1,
@@ -254,13 +410,13 @@ param
           {
               semantic_error($2.name, $2.line);
           }
-          else
-          {
-              Symbol *function =
-                  lookup_symbol(current_scope, "global");
 
-              if (function != NULL)
-                  function->param_count++;
+          if (current_function_registered) {
+              add_function_param(
+                  current_scope,
+                  (SymbolType)$1,
+                  0
+              );
           }
 
           free($2.name);
@@ -268,6 +424,9 @@ param
 
     | tipo_especificador ID OPENKEY CLOSEKEY
       {
+          if ($1 == TYPE_VOID)
+              semantic_error($2.name, $2.line);
+
           if (!insert_symbol(
                   $2.name,
                   (SymbolType)$1,
@@ -279,32 +438,36 @@ param
           {
               semantic_error($2.name, $2.line);
           }
-          else
-          {
-              Symbol *function =
-                  lookup_symbol(current_scope, "global");
 
-              if (function != NULL)
-                  function->param_count++;
+          if (current_function_registered) {
+              add_function_param(
+                  current_scope,
+                  (SymbolType)$1,
+                  1
+              );
           }
 
           free($2.name);
       }
     ;
 
+
 composto_decl
     : OPENCOL local_declaracoes statement_lista CLOSECOL
     ;
+
 
 local_declaracoes
     : local_declaracoes var_declaracao
     | /* vazio */
     ;
 
+
 statement_lista
     : statement_lista statement
     | /* vazio */
     ;
+
 
 statement
     : expressao_decl
@@ -314,48 +477,100 @@ statement
     | retorno_decl
     ;
 
+
 expressao_decl
     : expressao EOL
     | EOL
     ;
 
+
 selecao_decl
     : IF OPENPAR expressao CLOSEPAR statement %prec LOWER_THAN_ELSE
+      {
+          check_int_scalar($3, "if");
+      }
+
     | IF OPENPAR expressao CLOSEPAR statement ELSE statement
+      {
+          check_int_scalar($3, "if");
+      }
     ;
+
 
 iteracao_decl
     : WHILE OPENPAR expressao CLOSEPAR statement
+      {
+          check_int_scalar($3, "while");
+      }
     ;
+
 
 retorno_decl
     : RET EOL
+
     | RET expressao EOL
+      {
+          check_int_scalar($2, "return");
+      }
     ;
+
 
 expressao
     : var ATR expressao
+      {
+          check_int_scalar($1, "atribuicao");
+          check_int_scalar($3, "atribuicao");
+
+          $$.type = TYPE_INT;
+          $$.is_array = 0;
+          $$.line = $1.line;
+      }
+
     | simples_expressao
+      {
+          $$ = $1;
+      }
     ;
+
 
 var
     : ID
       {
-          check_variable($1.name, $1.line);
+          $$ = resolve_variable($1.name, $1.line);
+
           free($1.name);
       }
 
     | ID OPENKEY expressao CLOSEKEY
       {
-          check_variable($1.name, $1.line);
+          $$ = resolve_array_access(
+              $1.name,
+              $1.line,
+              $3
+          );
+
           free($1.name);
       }
     ;
 
+
 simples_expressao
     : soma_expressao relacional soma_expressao
+      {
+          check_int_scalar($1, "expressao");
+          check_int_scalar($3, "expressao");
+
+          $$.type = TYPE_INT;
+          $$.is_array = 0;
+          $$.line = $1.line;
+      }
+
     | soma_expressao
+      {
+          $$ = $1;
+      }
     ;
+
 
 relacional
     : MINE
@@ -366,64 +581,129 @@ relacional
     | DIFF
     ;
 
+
 soma_expressao
     : soma_expressao soma termo
+      {
+          check_int_scalar($1, "operacao");
+          check_int_scalar($3, "operacao");
+
+          $$.type = TYPE_INT;
+          $$.is_array = 0;
+          $$.line = $1.line;
+      }
+
     | termo
+      {
+          $$ = $1;
+      }
     ;
+
 
 soma
     : SUM
     | MINUS
     ;
 
+
 termo
     : termo mult fator
+      {
+          check_int_scalar($1, "operacao");
+          check_int_scalar($3, "operacao");
+
+          $$.type = TYPE_INT;
+          $$.is_array = 0;
+          $$.line = $1.line;
+      }
+
     | fator
+      {
+          $$ = $1;
+      }
     ;
+
 
 mult
     : MULT
     | DIV
     ;
 
+
 fator
     : OPENPAR expressao CLOSEPAR
+      {
+          $$ = $2;
+      }
+
     | var
+      {
+          $$ = $1;
+      }
+
     | ativacao
+      {
+          $$ = $1;
+      }
+
     | NUM
+      {
+          $$.type = TYPE_INT;
+          $$.is_array = 0;
+          $$.line = count_line;
+      }
     ;
+
 
 ativacao
     : ID OPENPAR args CLOSEPAR
       {
-          check_function_call($1.name, $1.line, $3);
+          $$ = check_function_call(
+              $1.name,
+              $1.line,
+              $3
+          );
+
           free($1.name);
       }
     ;
+
 
 args
     : arg_lista
       {
           $$ = $1;
       }
+
     | /* vazio */
       {
-          $$ = 0;
+          $$.count = 0;
       }
     ;
+
 
 arg_lista
     : arg_lista COMMA expressao
       {
-          $$ = $1 + 1;
+          $$ = $1;
+
+          if ($$.count < MAX_PARAMS) {
+              $$.items[$$.count] = $3;
+          }
+
+          $$.count++;
       }
+
     | expressao
       {
-          $$ = 1;
+          $$.count = 1;
+          $$.items[0] = $1;
       }
     ;
-    
+
+
 %%
+
 
 void yyerror(const char *s)
 {
@@ -437,6 +717,7 @@ void yyerror(const char *s)
             yytext,
             count_line);
 }
+
 
 int main(int argc, char *argv[])
 {
@@ -455,6 +736,7 @@ int main(int argc, char *argv[])
     int resultado = yyparse();
 
     if (resultado == 0) {
+
         printf("\nPrograma sintaticamente correto!\n");
 
         print_symbol_table();
@@ -463,7 +745,7 @@ int main(int argc, char *argv[])
             printf("Programa possui erros semanticos.\n");
         }
         else {
-            printf("Nenhum erro semantico de declaracao encontrado.\n");
+            printf("Nenhum erro semantico encontrado.\n");
         }
     }
     else {

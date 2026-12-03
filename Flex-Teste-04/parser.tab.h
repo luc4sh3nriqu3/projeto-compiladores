@@ -44,6 +44,12 @@
 #if YYDEBUG
 extern int yydebug;
 #endif
+/* "%code requires" blocks.  */
+#line 2 "parser.y"
+
+    #include "symbol_table.h"
+
+#line 53 "parser.tab.h"
 
 /* Token kinds.  */
 #ifndef YYTOKENTYPE
@@ -91,7 +97,7 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 111 "parser.y"
+#line 212 "parser.y"
 
     struct {
         char *name;
@@ -101,7 +107,10 @@ union YYSTYPE
     int num;
     int type;
 
-#line 105 "parser.tab.h"
+    ExprInfo expr;
+    ArgList args;
+
+#line 114 "parser.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;
