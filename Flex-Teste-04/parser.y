@@ -2,6 +2,9 @@
 %{
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+
+#include "symbol_table.h"
 
 int yylex(void);
 void yyerror(const char *s);
@@ -9,15 +12,32 @@ void yyerror(const char *s);
 extern int count_line;
 extern char *yytext;
 extern FILE *yyin;
+
+/* Escopo atual durante a análise */
+char current_scope[MAX_SCOPE] = "global";
+
+/* Contador de erros semânticos */
+int semantic_errors = 0;
+
+/* Registra um erro semântico */
+void semantic_error(const char *identifier)
+{
+    fprintf(stderr,
+            "ERRO SEMÂNTICO: %s LINHA: %d\n",
+            identifier,
+            count_line);
+
+    semantic_errors++;
+}
 %}
 
-/* Tipos de valores transmitidos pelo lexer */
+/* Valores transmitidos pelo lexer */
 %union {
     char *str;
     int num;
+    int type;
 }
 
-/* Tokens */
 %token FIM 0
 %token IF ELSE INT RET VOID WHILE
 
@@ -31,7 +51,10 @@ extern FILE *yyin;
 %token OPENCOL CLOSECOL OPENKEY CLOSEKEY OPENPAR CLOSEPAR
 %token ERR
 
-/* Precedência do ELSE */
+%type <type> tipo_especificador
+
+%destructor { free($$); } <str>
+
 %nonassoc LOWER_THAN_ELSE
 %nonassoc ELSE
 
@@ -55,16 +78,75 @@ declaracao
 
 var_declaracao
     : tipo_especificador ID EOL
+      {
+          if (!insert_symbol(
+                  $2,
+                  (SymbolType)$1,
+                  current_scope,
+                  0,
+                  0,
+                  count_line,
+                  0))
+          {
+              semantic_error($2);
+          }
+
+          free($2);
+      }
+
     | tipo_especificador ID OPENKEY NUM CLOSEKEY EOL
+      {
+          if (!insert_symbol(
+                  $2,
+                  (SymbolType)$1,
+                  current_scope,
+                  1,
+                  $4,
+                  count_line,
+                  0))
+          {
+              semantic_error($2);
+          }
+
+          free($2);
+      }
     ;
 
 tipo_especificador
     : INT
+      {
+          $$ = TYPE_INT;
+      }
+
     | VOID
+      {
+          $$ = TYPE_VOID;
+      }
     ;
 
 fun_declaracao
-    : tipo_especificador ID OPENPAR params CLOSEPAR composto_decl
+    : tipo_especificador ID
+      {
+          if (!insert_symbol(
+                  $2,
+                  TYPE_FUNCTION,
+                  "global",
+                  0,
+                  0,
+                  count_line,
+                  0))
+          {
+              semantic_error($2);
+          }
+
+          snprintf(current_scope, MAX_SCOPE, "%s", $2);
+
+          free($2);
+      }
+      OPENPAR params CLOSEPAR composto_decl
+      {
+          strcpy(current_scope, "global");
+      }
     ;
 
 params
@@ -79,7 +161,54 @@ param_lista
 
 param
     : tipo_especificador ID
+      {
+          if (!insert_symbol(
+                  $2,
+                  (SymbolType)$1,
+                  current_scope,
+                  0,
+                  0,
+                  count_line,
+                  0))
+          {
+              semantic_error($2);
+          }
+          else
+          {
+              Symbol *function =
+                  lookup_symbol(current_scope, "global");
+
+              if (function != NULL)
+                  function->param_count++;
+          }
+
+          free($2);
+      }
+
     | tipo_especificador ID OPENKEY CLOSEKEY
+      {
+          if (!insert_symbol(
+                  $2,
+                  (SymbolType)$1,
+                  current_scope,
+                  1,
+                  -1,
+                  count_line,
+                  0))
+          {
+              semantic_error($2);
+          }
+          else
+          {
+              Symbol *function =
+                  lookup_symbol(current_scope, "global");
+
+              if (function != NULL)
+                  function->param_count++;
+          }
+
+          free($2);
+      }
     ;
 
 composto_decl
@@ -130,7 +259,14 @@ expressao
 
 var
     : ID
+      {
+          free($1);
+      }
+
     | ID OPENKEY expressao CLOSEKEY
+      {
+          free($1);
+      }
     ;
 
 simples_expressao
@@ -176,6 +312,9 @@ fator
 
 ativacao
     : ID OPENPAR args CLOSEPAR
+      {
+          free($1);
+      }
     ;
 
 args
@@ -199,7 +338,8 @@ void yyerror(const char *s)
 
     fprintf(stderr,
             "ERRO SINTÁTICO: %s LINHA: %d\n",
-            yytext, count_line);
+            yytext,
+            count_line);
 }
 
 int main(int argc, char *argv[])
@@ -219,12 +359,24 @@ int main(int argc, char *argv[])
     int resultado = yyparse();
 
     if (resultado == 0) {
-        printf("Programa sintaticamente correto!\n");
-    } else {
-        printf("Programa possui erros sintaticos.\n");
+        printf("\nPrograma sintaticamente correto!\n");
+
+        print_symbol_table();
+
+        if (semantic_errors > 0) {
+            printf("Programa possui erros semanticos.\n");
+        }
+        else {
+            printf("Nenhum erro semantico de declaracao duplicada encontrado.\n");
+        }
+    }
+    else {
+        printf("\nPrograma possui erros sintaticos.\n");
     }
 
     fclose(yyin);
+
+    free_symbol_table();
 
     return resultado;
 }
