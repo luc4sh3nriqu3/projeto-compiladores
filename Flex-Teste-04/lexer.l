@@ -1,6 +1,8 @@
+
 %{
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include "parser.tab.h"
 
 int count_line = 1;
@@ -21,7 +23,10 @@ LETRA [a-zA-Z]
 <COMMENT>\r\n   { count_line++; }
 <COMMENT>[\r\n] { count_line++; }
 <COMMENT>.      { }
-<COMMENT><<EOF>> { fprintf(stderr, "ERRO LÉXICO: /* LINHA: %d\n", count_line); return ERR; }
+<COMMENT><<EOF>> {
+    fprintf(stderr, "ERRO LÉXICO: /* LINHA: %d\n", count_line);
+    return ERR;
+}
 
 "if"        { return IF; }
 "else"      { return ELSE; }
@@ -30,8 +35,21 @@ LETRA [a-zA-Z]
 "void"      { return VOID; }
 "while"     { return WHILE; }
 
-{LETRA}({LETRA}|{DIGITO})*  { return ID; }
-{DIGITO}+                   { return NUM; }
+{LETRA}({LETRA}|{DIGITO})* {
+    yylval.str = strdup(yytext);
+
+    if (yylval.str == NULL) {
+        fprintf(stderr, "Erro: falha ao alocar memoria.\n");
+        exit(EXIT_FAILURE);
+    }
+
+    return ID;
+}
+
+{DIGITO}+ {
+    yylval.num = atoi(yytext);
+    return NUM;
+}
 
 "<="        { return MINE; }
 ">="        { return MAJE; }
@@ -56,8 +74,14 @@ LETRA [a-zA-Z]
 \r\n        { count_line++; }
 \n          { count_line++; }
 \r          { count_line++; }
+
 [ \t]+      { }
-.           { fprintf(stderr, "ERRO LÉXICO: %s LINHA: %d\n", yytext, count_line); return ERR; }
+
+. {
+    fprintf(stderr, "ERRO LÉXICO: %s LINHA: %d\n",
+            yytext, count_line);
+    return ERR;
+}
 
 <<EOF>>     { return FIM; }
 

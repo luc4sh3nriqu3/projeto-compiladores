@@ -109,8 +109,8 @@ Terminals, with rules where they appear
     RET (261) 32 33
     VOID (262) 9 12
     WHILE (263) 31
-    ID (264) 6 7 10 15 16 36 37 58
-    NUM (265) 7 57
+    ID <str> (264) 6 7 10 15 16 36 37 58
+    NUM <num> (265) 7 57
     SUM (266) 48
     MINUS (267) 49
     MULT (268) 52

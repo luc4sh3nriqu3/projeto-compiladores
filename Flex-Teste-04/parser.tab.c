@@ -67,7 +67,7 @@
 
 
 /* First part of user prologue.  */
-#line 1 "parser.y"
+#line 2 "parser.y"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -557,13 +557,13 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_uint8 yyrline[] =
 {
-       0,    31,    31,    36,    37,    42,    43,    48,    49,    54,
-      55,    60,    65,    66,    71,    72,    77,    78,    83,    88,
-      89,    94,    95,   100,   101,   102,   103,   104,   109,   110,
-     115,   116,   121,   126,   127,   132,   133,   138,   139,   144,
-     145,   150,   151,   152,   153,   154,   155,   160,   161,   166,
-     167,   172,   173,   178,   179,   184,   185,   186,   187,   192,
-     197,   198,   203,   204
+       0,    43,    43,    47,    48,    52,    53,    57,    58,    62,
+      63,    67,    71,    72,    76,    77,    81,    82,    86,    90,
+      91,    95,    96,   100,   101,   102,   103,   104,   108,   109,
+     113,   114,   118,   122,   123,   127,   128,   132,   133,   137,
+     138,   142,   143,   144,   145,   146,   147,   151,   152,   156,
+     157,   161,   162,   166,   167,   171,   172,   173,   174,   178,
+     182,   183,   187,   188
 };
 #endif
 
@@ -1386,14 +1386,19 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 207 "parser.y"
+#line 191 "parser.y"
 
 
 void yyerror(const char *s)
 {
+    (void)s;
+
     if (yychar == ERR)
         return;
-    fprintf(stderr, "ERRO SINTÁTICO: %s LINHA: %d\n", yytext, count_line);
+
+    fprintf(stderr,
+            "ERRO SINTÁTICO: %s LINHA: %d\n",
+            yytext, count_line);
 }
 
 int main(int argc, char *argv[])
