@@ -88,8 +88,9 @@ char current_scope[MAX_SCOPE] = "global";
 /* Contador de erros semanticos */
 int semantic_errors = 0;
 
-/* Indica se a funcao atual foi cadastrada */
+/* Controle da funcao atual */
 int current_function_registered = 0;
+SymbolType current_function_return_type = TYPE_VOID;
 
 
 /* Registra um erro semantico */
@@ -127,6 +128,27 @@ void check_int_scalar(ExprInfo expr, const char *identifier)
     if (expr.type != TYPE_INT || expr.is_array) {
         semantic_error(identifier, expr.line);
     }
+}
+
+
+/* Verifica return sem expressao */
+void check_empty_return(int line)
+{
+    if (current_function_return_type != TYPE_VOID) {
+        semantic_error("return", line);
+    }
+}
+
+
+/* Verifica return com expressao */
+void check_value_return(ExprInfo expr)
+{
+    if (current_function_return_type == TYPE_VOID) {
+        semantic_error("return", expr.line);
+        return;
+    }
+
+    check_int_scalar(expr, "return");
 }
 
 
@@ -256,6 +278,9 @@ ExprInfo check_function_call(
     if (limit > function->param_count)
         limit = function->param_count;
 
+    if (limit > MAX_PARAMS)
+        limit = MAX_PARAMS;
+
     for (int i = 0; i < limit; i++) {
 
         if (args.items[i].type != function->param_types[i] ||
@@ -271,7 +296,7 @@ ExprInfo check_function_call(
 }
 
 
-#line 275 "parser.tab.c"
+#line 300 "parser.tab.c"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -750,13 +775,13 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int16 yyrline[] =
 {
-       0,   267,   267,   272,   273,   278,   279,   284,   304,   330,
-     335,   344,   343,   385,   386,   391,   392,   397,   425,   456,
-     461,   462,   467,   468,   473,   474,   475,   476,   477,   482,
-     483,   488,   493,   501,   509,   511,   519,   529,   537,   544,
-     558,   568,   576,   577,   578,   579,   580,   581,   586,   596,
-     604,   605,   610,   620,   628,   629,   634,   639,   644,   649,
-     659,   673,   679,   686,   697
+       0,   292,   292,   297,   298,   303,   304,   309,   329,   355,
+     360,   369,   368,   413,   414,   419,   420,   425,   455,   488,
+     493,   494,   499,   500,   505,   506,   507,   508,   509,   514,
+     515,   520,   525,   533,   541,   546,   554,   564,   572,   579,
+     593,   603,   611,   612,   613,   614,   615,   616,   621,   631,
+     639,   640,   645,   655,   663,   664,   669,   674,   679,   684,
+     694,   708,   714,   721,   732
 };
 #endif
 
@@ -1388,7 +1413,7 @@ yyreduce:
   switch (yyn)
     {
   case 7: /* var_declaracao: tipo_especificador ID EOL  */
-#line 285 "parser.y"
+#line 310 "parser.y"
       {
           if ((yyvsp[-2].type) == TYPE_VOID)
               semantic_error((yyvsp[-1].id).name, (yyvsp[-1].id).line);
@@ -1407,11 +1432,11 @@ yyreduce:
 
           free((yyvsp[-1].id).name);
       }
-#line 1411 "parser.tab.c"
+#line 1436 "parser.tab.c"
     break;
 
   case 8: /* var_declaracao: tipo_especificador ID OPENKEY NUM CLOSEKEY EOL  */
-#line 305 "parser.y"
+#line 330 "parser.y"
       {
           if ((yyvsp[-5].type) == TYPE_VOID)
               semantic_error((yyvsp[-4].id).name, (yyvsp[-4].id).line);
@@ -1433,27 +1458,27 @@ yyreduce:
 
           free((yyvsp[-4].id).name);
       }
-#line 1437 "parser.tab.c"
+#line 1462 "parser.tab.c"
     break;
 
   case 9: /* tipo_especificador: INT  */
-#line 331 "parser.y"
+#line 356 "parser.y"
       {
           (yyval.type) = TYPE_INT;
       }
-#line 1445 "parser.tab.c"
+#line 1470 "parser.tab.c"
     break;
 
   case 10: /* tipo_especificador: VOID  */
-#line 336 "parser.y"
+#line 361 "parser.y"
       {
           (yyval.type) = TYPE_VOID;
       }
-#line 1453 "parser.tab.c"
+#line 1478 "parser.tab.c"
     break;
 
   case 11: /* $@1: %empty  */
-#line 344 "parser.y"
+#line 369 "parser.y"
       {
           current_function_registered =
               insert_symbol(
@@ -1465,6 +1490,8 @@ yyreduce:
                   (yyvsp[0].id).line,
                   0
               );
+
+          current_function_return_type = (SymbolType)(yyvsp[-1].type);
 
           if (!current_function_registered) {
               semantic_error((yyvsp[0].id).name, (yyvsp[0].id).line);
@@ -1485,38 +1512,41 @@ yyreduce:
 
           free((yyvsp[0].id).name);
       }
-#line 1489 "parser.tab.c"
+#line 1516 "parser.tab.c"
     break;
 
   case 12: /* fun_declaracao: tipo_especificador ID $@1 OPENPAR params CLOSEPAR composto_decl  */
-#line 376 "parser.y"
+#line 403 "parser.y"
       {
           strcpy(current_scope, "global");
 
           current_function_registered = 0;
+          current_function_return_type = TYPE_VOID;
       }
-#line 1499 "parser.tab.c"
+#line 1527 "parser.tab.c"
     break;
 
   case 17: /* param: tipo_especificador ID  */
-#line 398 "parser.y"
+#line 426 "parser.y"
       {
           if ((yyvsp[-1].type) == TYPE_VOID)
               semantic_error((yyvsp[0].id).name, (yyvsp[0].id).line);
 
-          if (!insert_symbol(
-                  (yyvsp[0].id).name,
-                  (SymbolType)(yyvsp[-1].type),
-                  current_scope,
-                  0,
-                  0,
-                  (yyvsp[0].id).line,
-                  0))
-          {
+          int inserted = insert_symbol(
+              (yyvsp[0].id).name,
+              (SymbolType)(yyvsp[-1].type),
+              current_scope,
+              0,
+              0,
+              (yyvsp[0].id).line,
+              0
+          );
+
+          if (!inserted) {
               semantic_error((yyvsp[0].id).name, (yyvsp[0].id).line);
           }
 
-          if (current_function_registered) {
+          if (current_function_registered && inserted) {
               add_function_param(
                   current_scope,
                   (SymbolType)(yyvsp[-1].type),
@@ -1526,28 +1556,30 @@ yyreduce:
 
           free((yyvsp[0].id).name);
       }
-#line 1530 "parser.tab.c"
+#line 1560 "parser.tab.c"
     break;
 
   case 18: /* param: tipo_especificador ID OPENKEY CLOSEKEY  */
-#line 426 "parser.y"
+#line 456 "parser.y"
       {
           if ((yyvsp[-3].type) == TYPE_VOID)
               semantic_error((yyvsp[-2].id).name, (yyvsp[-2].id).line);
 
-          if (!insert_symbol(
-                  (yyvsp[-2].id).name,
-                  (SymbolType)(yyvsp[-3].type),
-                  current_scope,
-                  1,
-                  -1,
-                  (yyvsp[-2].id).line,
-                  0))
-          {
+          int inserted = insert_symbol(
+              (yyvsp[-2].id).name,
+              (SymbolType)(yyvsp[-3].type),
+              current_scope,
+              1,
+              -1,
+              (yyvsp[-2].id).line,
+              0
+          );
+
+          if (!inserted) {
               semantic_error((yyvsp[-2].id).name, (yyvsp[-2].id).line);
           }
 
-          if (current_function_registered) {
+          if (current_function_registered && inserted) {
               add_function_param(
                   current_scope,
                   (SymbolType)(yyvsp[-3].type),
@@ -1557,43 +1589,51 @@ yyreduce:
 
           free((yyvsp[-2].id).name);
       }
-#line 1561 "parser.tab.c"
-    break;
-
-  case 31: /* selecao_decl: IF OPENPAR expressao CLOSEPAR statement  */
-#line 489 "parser.y"
-      {
-          check_int_scalar((yyvsp[-2].expr), "if");
-      }
-#line 1569 "parser.tab.c"
-    break;
-
-  case 32: /* selecao_decl: IF OPENPAR expressao CLOSEPAR statement ELSE statement  */
-#line 494 "parser.y"
-      {
-          check_int_scalar((yyvsp[-4].expr), "if");
-      }
-#line 1577 "parser.tab.c"
-    break;
-
-  case 33: /* iteracao_decl: WHILE OPENPAR expressao CLOSEPAR statement  */
-#line 502 "parser.y"
-      {
-          check_int_scalar((yyvsp[-2].expr), "while");
-      }
-#line 1585 "parser.tab.c"
-    break;
-
-  case 35: /* retorno_decl: RET expressao EOL  */
-#line 512 "parser.y"
-      {
-          check_int_scalar((yyvsp[-1].expr), "return");
-      }
 #line 1593 "parser.tab.c"
     break;
 
+  case 31: /* selecao_decl: IF OPENPAR expressao CLOSEPAR statement  */
+#line 521 "parser.y"
+      {
+          check_int_scalar((yyvsp[-2].expr), "if");
+      }
+#line 1601 "parser.tab.c"
+    break;
+
+  case 32: /* selecao_decl: IF OPENPAR expressao CLOSEPAR statement ELSE statement  */
+#line 526 "parser.y"
+      {
+          check_int_scalar((yyvsp[-4].expr), "if");
+      }
+#line 1609 "parser.tab.c"
+    break;
+
+  case 33: /* iteracao_decl: WHILE OPENPAR expressao CLOSEPAR statement  */
+#line 534 "parser.y"
+      {
+          check_int_scalar((yyvsp[-2].expr), "while");
+      }
+#line 1617 "parser.tab.c"
+    break;
+
+  case 34: /* retorno_decl: RET EOL  */
+#line 542 "parser.y"
+      {
+          check_empty_return(count_line);
+      }
+#line 1625 "parser.tab.c"
+    break;
+
+  case 35: /* retorno_decl: RET expressao EOL  */
+#line 547 "parser.y"
+      {
+          check_value_return((yyvsp[-1].expr));
+      }
+#line 1633 "parser.tab.c"
+    break;
+
   case 36: /* expressao: var ATR expressao  */
-#line 520 "parser.y"
+#line 555 "parser.y"
       {
           check_int_scalar((yyvsp[-2].expr), "atribuicao");
           check_int_scalar((yyvsp[0].expr), "atribuicao");
@@ -1602,29 +1642,29 @@ yyreduce:
           (yyval.expr).is_array = 0;
           (yyval.expr).line = (yyvsp[-2].expr).line;
       }
-#line 1606 "parser.tab.c"
+#line 1646 "parser.tab.c"
     break;
 
   case 37: /* expressao: simples_expressao  */
-#line 530 "parser.y"
+#line 565 "parser.y"
       {
           (yyval.expr) = (yyvsp[0].expr);
       }
-#line 1614 "parser.tab.c"
+#line 1654 "parser.tab.c"
     break;
 
   case 38: /* var: ID  */
-#line 538 "parser.y"
+#line 573 "parser.y"
       {
           (yyval.expr) = resolve_variable((yyvsp[0].id).name, (yyvsp[0].id).line);
 
           free((yyvsp[0].id).name);
       }
-#line 1624 "parser.tab.c"
+#line 1664 "parser.tab.c"
     break;
 
   case 39: /* var: ID OPENKEY expressao CLOSEKEY  */
-#line 545 "parser.y"
+#line 580 "parser.y"
       {
           (yyval.expr) = resolve_array_access(
               (yyvsp[-3].id).name,
@@ -1634,11 +1674,11 @@ yyreduce:
 
           free((yyvsp[-3].id).name);
       }
-#line 1638 "parser.tab.c"
+#line 1678 "parser.tab.c"
     break;
 
   case 40: /* simples_expressao: soma_expressao relacional soma_expressao  */
-#line 559 "parser.y"
+#line 594 "parser.y"
       {
           check_int_scalar((yyvsp[-2].expr), "expressao");
           check_int_scalar((yyvsp[0].expr), "expressao");
@@ -1647,19 +1687,19 @@ yyreduce:
           (yyval.expr).is_array = 0;
           (yyval.expr).line = (yyvsp[-2].expr).line;
       }
-#line 1651 "parser.tab.c"
+#line 1691 "parser.tab.c"
     break;
 
   case 41: /* simples_expressao: soma_expressao  */
-#line 569 "parser.y"
+#line 604 "parser.y"
       {
           (yyval.expr) = (yyvsp[0].expr);
       }
-#line 1659 "parser.tab.c"
+#line 1699 "parser.tab.c"
     break;
 
   case 48: /* soma_expressao: soma_expressao soma termo  */
-#line 587 "parser.y"
+#line 622 "parser.y"
       {
           check_int_scalar((yyvsp[-2].expr), "operacao");
           check_int_scalar((yyvsp[0].expr), "operacao");
@@ -1668,19 +1708,19 @@ yyreduce:
           (yyval.expr).is_array = 0;
           (yyval.expr).line = (yyvsp[-2].expr).line;
       }
-#line 1672 "parser.tab.c"
+#line 1712 "parser.tab.c"
     break;
 
   case 49: /* soma_expressao: termo  */
-#line 597 "parser.y"
+#line 632 "parser.y"
       {
           (yyval.expr) = (yyvsp[0].expr);
       }
-#line 1680 "parser.tab.c"
+#line 1720 "parser.tab.c"
     break;
 
   case 52: /* termo: termo mult fator  */
-#line 611 "parser.y"
+#line 646 "parser.y"
       {
           check_int_scalar((yyvsp[-2].expr), "operacao");
           check_int_scalar((yyvsp[0].expr), "operacao");
@@ -1689,53 +1729,53 @@ yyreduce:
           (yyval.expr).is_array = 0;
           (yyval.expr).line = (yyvsp[-2].expr).line;
       }
-#line 1693 "parser.tab.c"
+#line 1733 "parser.tab.c"
     break;
 
   case 53: /* termo: fator  */
-#line 621 "parser.y"
+#line 656 "parser.y"
       {
           (yyval.expr) = (yyvsp[0].expr);
       }
-#line 1701 "parser.tab.c"
+#line 1741 "parser.tab.c"
     break;
 
   case 56: /* fator: OPENPAR expressao CLOSEPAR  */
-#line 635 "parser.y"
+#line 670 "parser.y"
       {
           (yyval.expr) = (yyvsp[-1].expr);
       }
-#line 1709 "parser.tab.c"
+#line 1749 "parser.tab.c"
     break;
 
   case 57: /* fator: var  */
-#line 640 "parser.y"
+#line 675 "parser.y"
       {
           (yyval.expr) = (yyvsp[0].expr);
       }
-#line 1717 "parser.tab.c"
+#line 1757 "parser.tab.c"
     break;
 
   case 58: /* fator: ativacao  */
-#line 645 "parser.y"
+#line 680 "parser.y"
       {
           (yyval.expr) = (yyvsp[0].expr);
       }
-#line 1725 "parser.tab.c"
+#line 1765 "parser.tab.c"
     break;
 
   case 59: /* fator: NUM  */
-#line 650 "parser.y"
+#line 685 "parser.y"
       {
           (yyval.expr).type = TYPE_INT;
           (yyval.expr).is_array = 0;
           (yyval.expr).line = count_line;
       }
-#line 1735 "parser.tab.c"
+#line 1775 "parser.tab.c"
     break;
 
   case 60: /* ativacao: ID OPENPAR args CLOSEPAR  */
-#line 660 "parser.y"
+#line 695 "parser.y"
       {
           (yyval.expr) = check_function_call(
               (yyvsp[-3].id).name,
@@ -1745,27 +1785,27 @@ yyreduce:
 
           free((yyvsp[-3].id).name);
       }
-#line 1749 "parser.tab.c"
+#line 1789 "parser.tab.c"
     break;
 
   case 61: /* args: arg_lista  */
-#line 674 "parser.y"
+#line 709 "parser.y"
       {
           (yyval.args) = (yyvsp[0].args);
       }
-#line 1757 "parser.tab.c"
+#line 1797 "parser.tab.c"
     break;
 
   case 62: /* args: %empty  */
-#line 679 "parser.y"
+#line 714 "parser.y"
       {
           (yyval.args).count = 0;
       }
-#line 1765 "parser.tab.c"
+#line 1805 "parser.tab.c"
     break;
 
   case 63: /* arg_lista: arg_lista COMMA expressao  */
-#line 687 "parser.y"
+#line 722 "parser.y"
       {
           (yyval.args) = (yyvsp[-2].args);
 
@@ -1775,20 +1815,20 @@ yyreduce:
 
           (yyval.args).count++;
       }
-#line 1779 "parser.tab.c"
+#line 1819 "parser.tab.c"
     break;
 
   case 64: /* arg_lista: expressao  */
-#line 698 "parser.y"
+#line 733 "parser.y"
       {
           (yyval.args).count = 1;
           (yyval.args).items[0] = (yyvsp[0].expr);
       }
-#line 1788 "parser.tab.c"
+#line 1828 "parser.tab.c"
     break;
 
 
-#line 1792 "parser.tab.c"
+#line 1832 "parser.tab.c"
 
       default: break;
     }
@@ -1981,7 +2021,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 705 "parser.y"
+#line 740 "parser.y"
 
 
 

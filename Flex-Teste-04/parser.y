@@ -23,8 +23,9 @@ char current_scope[MAX_SCOPE] = "global";
 /* Contador de erros semanticos */
 int semantic_errors = 0;
 
-/* Indica se a funcao atual foi cadastrada */
+/* Controle da funcao atual */
 int current_function_registered = 0;
+SymbolType current_function_return_type = TYPE_VOID;
 
 
 /* Registra um erro semantico */
@@ -62,6 +63,27 @@ void check_int_scalar(ExprInfo expr, const char *identifier)
     if (expr.type != TYPE_INT || expr.is_array) {
         semantic_error(identifier, expr.line);
     }
+}
+
+
+/* Verifica return sem expressao */
+void check_empty_return(int line)
+{
+    if (current_function_return_type != TYPE_VOID) {
+        semantic_error("return", line);
+    }
+}
+
+
+/* Verifica return com expressao */
+void check_value_return(ExprInfo expr)
+{
+    if (current_function_return_type == TYPE_VOID) {
+        semantic_error("return", expr.line);
+        return;
+    }
+
+    check_int_scalar(expr, "return");
 }
 
 
@@ -190,6 +212,9 @@ ExprInfo check_function_call(
 
     if (limit > function->param_count)
         limit = function->param_count;
+
+    if (limit > MAX_PARAMS)
+        limit = MAX_PARAMS;
 
     for (int i = 0; i < limit; i++) {
 
@@ -353,6 +378,8 @@ fun_declaracao
                   0
               );
 
+          current_function_return_type = (SymbolType)$1;
+
           if (!current_function_registered) {
               semantic_error($2.name, $2.line);
           }
@@ -377,6 +404,7 @@ fun_declaracao
           strcpy(current_scope, "global");
 
           current_function_registered = 0;
+          current_function_return_type = TYPE_VOID;
       }
     ;
 
@@ -399,19 +427,21 @@ param
           if ($1 == TYPE_VOID)
               semantic_error($2.name, $2.line);
 
-          if (!insert_symbol(
-                  $2.name,
-                  (SymbolType)$1,
-                  current_scope,
-                  0,
-                  0,
-                  $2.line,
-                  0))
-          {
+          int inserted = insert_symbol(
+              $2.name,
+              (SymbolType)$1,
+              current_scope,
+              0,
+              0,
+              $2.line,
+              0
+          );
+
+          if (!inserted) {
               semantic_error($2.name, $2.line);
           }
 
-          if (current_function_registered) {
+          if (current_function_registered && inserted) {
               add_function_param(
                   current_scope,
                   (SymbolType)$1,
@@ -427,19 +457,21 @@ param
           if ($1 == TYPE_VOID)
               semantic_error($2.name, $2.line);
 
-          if (!insert_symbol(
-                  $2.name,
-                  (SymbolType)$1,
-                  current_scope,
-                  1,
-                  -1,
-                  $2.line,
-                  0))
-          {
+          int inserted = insert_symbol(
+              $2.name,
+              (SymbolType)$1,
+              current_scope,
+              1,
+              -1,
+              $2.line,
+              0
+          );
+
+          if (!inserted) {
               semantic_error($2.name, $2.line);
           }
 
-          if (current_function_registered) {
+          if (current_function_registered && inserted) {
               add_function_param(
                   current_scope,
                   (SymbolType)$1,
@@ -507,10 +539,13 @@ iteracao_decl
 
 retorno_decl
     : RET EOL
+      {
+          check_empty_return(count_line);
+      }
 
     | RET expressao EOL
       {
-          check_int_scalar($2, "return");
+          check_value_return($2);
       }
     ;
 
