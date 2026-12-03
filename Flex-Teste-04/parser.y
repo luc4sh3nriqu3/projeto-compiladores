@@ -13,35 +13,80 @@ extern int count_line;
 extern char *yytext;
 extern FILE *yyin;
 
-/* Escopo atual durante a análise */
+/* Escopo atual */
 char current_scope[MAX_SCOPE] = "global";
 
-/* Contador de erros semânticos */
+/* Contador de erros semanticos */
 int semantic_errors = 0;
 
-/* Registra um erro semântico */
-void semantic_error(const char *identifier)
+/* Registra um erro semantico */
+void semantic_error(const char *identifier, int line)
 {
     fprintf(stderr,
             "ERRO SEMÂNTICO: %s LINHA: %d\n",
             identifier,
-            count_line);
+            line);
 
     semantic_errors++;
+}
+
+/* Procura no escopo atual e depois no global */
+Symbol* lookup_visible_symbol(const char *name)
+{
+    Symbol *symbol;
+
+    symbol = lookup_symbol(name, current_scope);
+
+    if (symbol != NULL)
+        return symbol;
+
+    if (strcmp(current_scope, "global") != 0)
+        return lookup_symbol(name, "global");
+
+    return NULL;
+}
+
+/* Verifica se uma variavel foi declarada */
+void check_variable(const char *name, int line)
+{
+    Symbol *symbol = lookup_visible_symbol(name);
+
+    if (symbol == NULL || symbol->type == TYPE_FUNCTION)
+        semantic_error(name, line);
+}
+
+/* Verifica se uma funcao foi declarada */
+void check_function(const char *name, int line)
+{
+    Symbol *symbol = lookup_symbol(name, "global");
+
+    /* Funcoes predefinidas */
+    if (strcmp(name, "input") == 0 ||
+        strcmp(name, "output") == 0 ||
+        strcmp(name, "main") == 0)
+        return;
+
+    if (symbol == NULL || symbol->type != TYPE_FUNCTION)
+        semantic_error(name, line);
 }
 %}
 
 /* Valores transmitidos pelo lexer */
 %union {
-    char *str;
+    struct {
+        char *name;
+        int line;
+    } id;
+
     int num;
     int type;
 }
 
+/* Tokens */
 %token FIM 0
 %token IF ELSE INT RET VOID WHILE
 
-%token <str> ID
+%token <id> ID
 %token <num> NUM
 
 %token SUM MINUS MULT DIV
@@ -53,8 +98,7 @@ void semantic_error(const char *identifier)
 
 %type <type> tipo_especificador
 
-%destructor { free($$); } <str>
-
+/* Precedencia do ELSE */
 %nonassoc LOWER_THAN_ELSE
 %nonassoc ELSE
 
@@ -80,35 +124,35 @@ var_declaracao
     : tipo_especificador ID EOL
       {
           if (!insert_symbol(
-                  $2,
+                  $2.name,
                   (SymbolType)$1,
                   current_scope,
                   0,
                   0,
-                  count_line,
+                  $2.line,
                   0))
           {
-              semantic_error($2);
+              semantic_error($2.name, $2.line);
           }
 
-          free($2);
+          free($2.name);
       }
 
     | tipo_especificador ID OPENKEY NUM CLOSEKEY EOL
       {
           if (!insert_symbol(
-                  $2,
+                  $2.name,
                   (SymbolType)$1,
                   current_scope,
                   1,
                   $4,
-                  count_line,
+                  $2.line,
                   0))
           {
-              semantic_error($2);
+              semantic_error($2.name, $2.line);
           }
 
-          free($2);
+          free($2.name);
       }
     ;
 
@@ -128,20 +172,20 @@ fun_declaracao
     : tipo_especificador ID
       {
           if (!insert_symbol(
-                  $2,
+                  $2.name,
                   TYPE_FUNCTION,
                   "global",
                   0,
                   0,
-                  count_line,
+                  $2.line,
                   0))
           {
-              semantic_error($2);
+              semantic_error($2.name, $2.line);
           }
 
-          snprintf(current_scope, MAX_SCOPE, "%s", $2);
+          snprintf(current_scope, MAX_SCOPE, "%s", $2.name);
 
-          free($2);
+          free($2.name);
       }
       OPENPAR params CLOSEPAR composto_decl
       {
@@ -163,15 +207,15 @@ param
     : tipo_especificador ID
       {
           if (!insert_symbol(
-                  $2,
+                  $2.name,
                   (SymbolType)$1,
                   current_scope,
                   0,
                   0,
-                  count_line,
+                  $2.line,
                   0))
           {
-              semantic_error($2);
+              semantic_error($2.name, $2.line);
           }
           else
           {
@@ -182,21 +226,21 @@ param
                   function->param_count++;
           }
 
-          free($2);
+          free($2.name);
       }
 
     | tipo_especificador ID OPENKEY CLOSEKEY
       {
           if (!insert_symbol(
-                  $2,
+                  $2.name,
                   (SymbolType)$1,
                   current_scope,
                   1,
                   -1,
-                  count_line,
+                  $2.line,
                   0))
           {
-              semantic_error($2);
+              semantic_error($2.name, $2.line);
           }
           else
           {
@@ -207,7 +251,7 @@ param
                   function->param_count++;
           }
 
-          free($2);
+          free($2.name);
       }
     ;
 
@@ -260,12 +304,14 @@ expressao
 var
     : ID
       {
-          free($1);
+          check_variable($1.name, $1.line);
+          free($1.name);
       }
 
     | ID OPENKEY expressao CLOSEKEY
       {
-          free($1);
+          check_variable($1.name, $1.line);
+          free($1.name);
       }
     ;
 
@@ -313,7 +359,8 @@ fator
 ativacao
     : ID OPENPAR args CLOSEPAR
       {
-          free($1);
+          check_function($1.name, $1.line);
+          free($1.name);
       }
     ;
 
@@ -367,7 +414,7 @@ int main(int argc, char *argv[])
             printf("Programa possui erros semanticos.\n");
         }
         else {
-            printf("Nenhum erro semantico de declaracao duplicada encontrado.\n");
+            printf("Nenhum erro semantico de declaracao encontrado.\n");
         }
     }
     else {

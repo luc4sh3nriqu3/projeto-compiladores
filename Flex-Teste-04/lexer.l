@@ -36,12 +36,14 @@ LETRA [a-zA-Z]
 "while"     { return WHILE; }
 
 {LETRA}({LETRA}|{DIGITO})* {
-    yylval.str = strdup(yytext);
+    yylval.id.name = strdup(yytext);
 
-    if (yylval.str == NULL) {
+    if (yylval.id.name == NULL) {
         fprintf(stderr, "Erro: falha ao alocar memoria.\n");
         exit(EXIT_FAILURE);
     }
+
+    yylval.id.line = count_line;
 
     return ID;
 }

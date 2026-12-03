@@ -82,24 +82,64 @@ extern int count_line;
 extern char *yytext;
 extern FILE *yyin;
 
-/* Escopo atual durante a análise */
+/* Escopo atual */
 char current_scope[MAX_SCOPE] = "global";
 
-/* Contador de erros semânticos */
+/* Contador de erros semanticos */
 int semantic_errors = 0;
 
-/* Registra um erro semântico */
-void semantic_error(const char *identifier)
+/* Registra um erro semantico */
+void semantic_error(const char *identifier, int line)
 {
     fprintf(stderr,
             "ERRO SEMÂNTICO: %s LINHA: %d\n",
             identifier,
-            count_line);
+            line);
 
     semantic_errors++;
 }
 
-#line 103 "parser.tab.c"
+/* Procura no escopo atual e depois no global */
+Symbol* lookup_visible_symbol(const char *name)
+{
+    Symbol *symbol;
+
+    symbol = lookup_symbol(name, current_scope);
+
+    if (symbol != NULL)
+        return symbol;
+
+    if (strcmp(current_scope, "global") != 0)
+        return lookup_symbol(name, "global");
+
+    return NULL;
+}
+
+/* Verifica se uma variavel foi declarada */
+void check_variable(const char *name, int line)
+{
+    Symbol *symbol = lookup_visible_symbol(name);
+
+    if (symbol == NULL || symbol->type == TYPE_FUNCTION)
+        semantic_error(name, line);
+}
+
+/* Verifica se uma funcao foi declarada */
+void check_function(const char *name, int line)
+{
+    Symbol *symbol = lookup_symbol(name, "global");
+
+    /* Funcoes predefinidas */
+    if (strcmp(name, "input") == 0 ||
+        strcmp(name, "output") == 0 ||
+        strcmp(name, "main") == 0)
+        return;
+
+    if (symbol == NULL || symbol->type != TYPE_FUNCTION)
+        semantic_error(name, line);
+}
+
+#line 143 "parser.tab.c"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -578,13 +618,13 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int16 yyrline[] =
 {
-       0,    66,    66,    70,    71,    75,    76,    80,    97,   116,
-     121,   129,   128,   153,   154,   158,   159,   163,   188,   215,
-     219,   220,   224,   225,   229,   230,   231,   232,   233,   237,
-     238,   242,   243,   247,   251,   252,   256,   257,   261,   266,
-     273,   274,   278,   279,   280,   281,   282,   283,   287,   288,
-     292,   293,   297,   298,   302,   303,   307,   308,   309,   310,
-     314,   321,   322,   326,   327
+       0,   110,   110,   114,   115,   119,   120,   124,   141,   160,
+     165,   173,   172,   197,   198,   202,   203,   207,   232,   259,
+     263,   264,   268,   269,   273,   274,   275,   276,   277,   281,
+     282,   286,   287,   291,   295,   296,   300,   301,   305,   311,
+     319,   320,   324,   325,   326,   327,   328,   329,   333,   334,
+     338,   339,   343,   344,   348,   349,   353,   354,   355,   356,
+     360,   368,   369,   373,   374
 };
 #endif
 
@@ -953,17 +993,7 @@ yydestruct (const char *yymsg,
   YY_SYMBOL_PRINT (yymsg, yykind, yyvaluep, yylocationp);
 
   YY_IGNORE_MAYBE_UNINITIALIZED_BEGIN
-  switch (yykind)
-    {
-    case YYSYMBOL_ID: /* ID  */
-#line 56 "parser.y"
-            { free(((*yyvaluep).str)); }
-#line 962 "parser.tab.c"
-        break;
-
-      default:
-        break;
-    }
+  YY_USE (yykind);
   YY_IGNORE_MAYBE_UNINITIALIZED_END
 }
 
@@ -1226,104 +1256,104 @@ yyreduce:
   switch (yyn)
     {
   case 7: /* var_declaracao: tipo_especificador ID EOL  */
-#line 81 "parser.y"
+#line 125 "parser.y"
       {
           if (!insert_symbol(
-                  (yyvsp[-1].str),
+                  (yyvsp[-1].id).name,
                   (SymbolType)(yyvsp[-2].type),
                   current_scope,
                   0,
                   0,
-                  count_line,
+                  (yyvsp[-1].id).line,
                   0))
           {
-              semantic_error((yyvsp[-1].str));
+              semantic_error((yyvsp[-1].id).name, (yyvsp[-1].id).line);
           }
 
-          free((yyvsp[-1].str));
+          free((yyvsp[-1].id).name);
       }
-#line 1246 "parser.tab.c"
+#line 1276 "parser.tab.c"
     break;
 
   case 8: /* var_declaracao: tipo_especificador ID OPENKEY NUM CLOSEKEY EOL  */
-#line 98 "parser.y"
+#line 142 "parser.y"
       {
           if (!insert_symbol(
-                  (yyvsp[-4].str),
+                  (yyvsp[-4].id).name,
                   (SymbolType)(yyvsp[-5].type),
                   current_scope,
                   1,
                   (yyvsp[-2].num),
-                  count_line,
+                  (yyvsp[-4].id).line,
                   0))
           {
-              semantic_error((yyvsp[-4].str));
+              semantic_error((yyvsp[-4].id).name, (yyvsp[-4].id).line);
           }
 
-          free((yyvsp[-4].str));
+          free((yyvsp[-4].id).name);
       }
-#line 1266 "parser.tab.c"
+#line 1296 "parser.tab.c"
     break;
 
   case 9: /* tipo_especificador: INT  */
-#line 117 "parser.y"
+#line 161 "parser.y"
       {
           (yyval.type) = TYPE_INT;
-      }
-#line 1274 "parser.tab.c"
-    break;
-
-  case 10: /* tipo_especificador: VOID  */
-#line 122 "parser.y"
-      {
-          (yyval.type) = TYPE_VOID;
-      }
-#line 1282 "parser.tab.c"
-    break;
-
-  case 11: /* $@1: %empty  */
-#line 129 "parser.y"
-      {
-          if (!insert_symbol(
-                  (yyvsp[0].str),
-                  TYPE_FUNCTION,
-                  "global",
-                  0,
-                  0,
-                  count_line,
-                  0))
-          {
-              semantic_error((yyvsp[0].str));
-          }
-
-          snprintf(current_scope, MAX_SCOPE, "%s", (yyvsp[0].str));
-
-          free((yyvsp[0].str));
       }
 #line 1304 "parser.tab.c"
     break;
 
-  case 12: /* fun_declaracao: tipo_especificador ID $@1 OPENPAR params CLOSEPAR composto_decl  */
-#line 147 "parser.y"
+  case 10: /* tipo_especificador: VOID  */
+#line 166 "parser.y"
       {
-          strcpy(current_scope, "global");
+          (yyval.type) = TYPE_VOID;
       }
 #line 1312 "parser.tab.c"
     break;
 
-  case 17: /* param: tipo_especificador ID  */
-#line 164 "parser.y"
+  case 11: /* $@1: %empty  */
+#line 173 "parser.y"
       {
           if (!insert_symbol(
-                  (yyvsp[0].str),
+                  (yyvsp[0].id).name,
+                  TYPE_FUNCTION,
+                  "global",
+                  0,
+                  0,
+                  (yyvsp[0].id).line,
+                  0))
+          {
+              semantic_error((yyvsp[0].id).name, (yyvsp[0].id).line);
+          }
+
+          snprintf(current_scope, MAX_SCOPE, "%s", (yyvsp[0].id).name);
+
+          free((yyvsp[0].id).name);
+      }
+#line 1334 "parser.tab.c"
+    break;
+
+  case 12: /* fun_declaracao: tipo_especificador ID $@1 OPENPAR params CLOSEPAR composto_decl  */
+#line 191 "parser.y"
+      {
+          strcpy(current_scope, "global");
+      }
+#line 1342 "parser.tab.c"
+    break;
+
+  case 17: /* param: tipo_especificador ID  */
+#line 208 "parser.y"
+      {
+          if (!insert_symbol(
+                  (yyvsp[0].id).name,
                   (SymbolType)(yyvsp[-1].type),
                   current_scope,
                   0,
                   0,
-                  count_line,
+                  (yyvsp[0].id).line,
                   0))
           {
-              semantic_error((yyvsp[0].str));
+              semantic_error((yyvsp[0].id).name, (yyvsp[0].id).line);
           }
           else
           {
@@ -1334,24 +1364,24 @@ yyreduce:
                   function->param_count++;
           }
 
-          free((yyvsp[0].str));
+          free((yyvsp[0].id).name);
       }
-#line 1340 "parser.tab.c"
+#line 1370 "parser.tab.c"
     break;
 
   case 18: /* param: tipo_especificador ID OPENKEY CLOSEKEY  */
-#line 189 "parser.y"
+#line 233 "parser.y"
       {
           if (!insert_symbol(
-                  (yyvsp[-2].str),
+                  (yyvsp[-2].id).name,
                   (SymbolType)(yyvsp[-3].type),
                   current_scope,
                   1,
                   -1,
-                  count_line,
+                  (yyvsp[-2].id).line,
                   0))
           {
-              semantic_error((yyvsp[-2].str));
+              semantic_error((yyvsp[-2].id).name, (yyvsp[-2].id).line);
           }
           else
           {
@@ -1362,37 +1392,40 @@ yyreduce:
                   function->param_count++;
           }
 
-          free((yyvsp[-2].str));
+          free((yyvsp[-2].id).name);
       }
-#line 1368 "parser.tab.c"
+#line 1398 "parser.tab.c"
     break;
 
   case 38: /* var: ID  */
-#line 262 "parser.y"
+#line 306 "parser.y"
       {
-          free((yyvsp[0].str));
+          check_variable((yyvsp[0].id).name, (yyvsp[0].id).line);
+          free((yyvsp[0].id).name);
       }
-#line 1376 "parser.tab.c"
+#line 1407 "parser.tab.c"
     break;
 
   case 39: /* var: ID OPENKEY expressao CLOSEKEY  */
-#line 267 "parser.y"
+#line 312 "parser.y"
       {
-          free((yyvsp[-3].str));
+          check_variable((yyvsp[-3].id).name, (yyvsp[-3].id).line);
+          free((yyvsp[-3].id).name);
       }
-#line 1384 "parser.tab.c"
+#line 1416 "parser.tab.c"
     break;
 
   case 60: /* ativacao: ID OPENPAR args CLOSEPAR  */
-#line 315 "parser.y"
+#line 361 "parser.y"
       {
-          free((yyvsp[-3].str));
+          check_function((yyvsp[-3].id).name, (yyvsp[-3].id).line);
+          free((yyvsp[-3].id).name);
       }
-#line 1392 "parser.tab.c"
+#line 1425 "parser.tab.c"
     break;
 
 
-#line 1396 "parser.tab.c"
+#line 1429 "parser.tab.c"
 
       default: break;
     }
@@ -1585,7 +1618,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 330 "parser.y"
+#line 377 "parser.y"
 
 
 void yyerror(const char *s)
@@ -1626,7 +1659,7 @@ int main(int argc, char *argv[])
             printf("Programa possui erros semanticos.\n");
         }
         else {
-            printf("Nenhum erro semantico de declaracao duplicada encontrado.\n");
+            printf("Nenhum erro semantico de declaracao encontrado.\n");
         }
     }
     else {
