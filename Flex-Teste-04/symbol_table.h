@@ -1,6 +1,7 @@
-
 #ifndef SYMBOL_TABLE_H
 #define SYMBOL_TABLE_H
+
+#include "ast.h"
 
 #define MAX_NAME 100
 #define MAX_SCOPE 100
@@ -17,12 +18,14 @@ typedef struct {
     SymbolType type;
     int is_array;
     int line;
+    ASTNode *ast;
 } ExprInfo;
 
 /* Informações sobre os argumentos de uma chamada */
 typedef struct {
     int count;
     ExprInfo items[MAX_PARAMS];
+    ASTNode *ast;
 } ArgList;
 
 typedef struct {

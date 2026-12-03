@@ -97,7 +97,7 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 237 "parser.y"
+#line 273 "parser.y"
 
     struct {
         char *name;
@@ -107,10 +107,21 @@ union YYSTYPE
     int num;
     int type;
 
+    char *text;
+
     ExprInfo expr;
     ArgList args;
 
-#line 114 "parser.tab.h"
+    ASTNode *node;
+
+    /* No representa apenas o no da AST:
+       tambem informa se o comando garante retorno. */
+    struct {
+        ASTNode *node;
+        int guarantees_return;
+    } stmt;
+
+#line 125 "parser.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;

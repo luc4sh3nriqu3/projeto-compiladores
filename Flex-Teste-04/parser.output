@@ -21,9 +21,9 @@ Grammar
     8 tipo_especificador: INT
     9                   | VOID
 
-   10 $@1: ε
+   10 @1: ε
 
-   11 fun_declaracao: tipo_especificador ID $@1 OPENPAR params CLOSEPAR composto_decl
+   11 fun_declaracao: tipo_especificador ID @1 OPENPAR params CLOSEPAR composto_decl
 
    12 params: param_lista
    13       | VOID
@@ -143,55 +143,55 @@ Nonterminals, with rules where they appear
     programa (33)
         on left: 1
         on right: 0
-    declaracao_lista (34)
+    declaracao_lista <node> (34)
         on left: 2 3
         on right: 1 2
-    declaracao (35)
+    declaracao <node> (35)
         on left: 4 5
         on right: 2 3
-    var_declaracao (36)
+    var_declaracao <node> (36)
         on left: 6 7
         on right: 4 19
     tipo_especificador <type> (37)
         on left: 8 9
         on right: 6 7 11 16 17
-    fun_declaracao (38)
+    fun_declaracao <node> (38)
         on left: 11
         on right: 5
-    $@1 (39)
+    @1 (39)
         on left: 10
         on right: 11
-    params (40)
+    params <node> (40)
         on left: 12 13
         on right: 11
-    param_lista (41)
+    param_lista <node> (41)
         on left: 14 15
         on right: 12 14
-    param (42)
+    param <node> (42)
         on left: 16 17
         on right: 14 15
-    composto_decl (43)
+    composto_decl <stmt> (43)
         on left: 18
         on right: 11 24
-    local_declaracoes (44)
+    local_declaracoes <node> (44)
         on left: 19 20
         on right: 18 19
-    statement_lista (45)
+    statement_lista <stmt> (45)
         on left: 21 22
         on right: 18 21
-    statement (46)
+    statement <stmt> (46)
         on left: 23 24 25 26 27
         on right: 21 30 31 32
-    expressao_decl (47)
+    expressao_decl <stmt> (47)
         on left: 28 29
         on right: 23
-    selecao_decl (48)
+    selecao_decl <stmt> (48)
         on left: 30 31
         on right: 25
-    iteracao_decl (49)
+    iteracao_decl <stmt> (49)
         on left: 32
         on right: 26
-    retorno_decl (50)
+    retorno_decl <stmt> (50)
         on left: 33 34
         on right: 27
     expressao <expr> (51)
@@ -203,19 +203,19 @@ Nonterminals, with rules where they appear
     simples_expressao <expr> (53)
         on left: 39 40
         on right: 36
-    relacional (54)
+    relacional <text> (54)
         on left: 41 42 43 44 45 46
         on right: 39
     soma_expressao <expr> (55)
         on left: 47 48
         on right: 39 40 47
-    soma (56)
+    soma <text> (56)
         on left: 49 50
         on right: 47
     termo <expr> (57)
         on left: 51 52
         on right: 47 48 51
-    mult (58)
+    mult <text> (58)
         on left: 53 54
         on right: 51
     fator <expr> (59)
@@ -302,7 +302,7 @@ State 7
 
     6 var_declaracao: tipo_especificador • ID EOL
     7               | tipo_especificador • ID OPENKEY NUM CLOSEKEY EOL
-   11 fun_declaracao: tipo_especificador • ID $@1 OPENPAR params CLOSEPAR composto_decl
+   11 fun_declaracao: tipo_especificador • ID @1 OPENPAR params CLOSEPAR composto_decl
 
     ID  shift, and go to state 11
 
@@ -332,14 +332,14 @@ State 11
 
     6 var_declaracao: tipo_especificador ID • EOL
     7               | tipo_especificador ID • OPENKEY NUM CLOSEKEY EOL
-   11 fun_declaracao: tipo_especificador ID • $@1 OPENPAR params CLOSEPAR composto_decl
+   11 fun_declaracao: tipo_especificador ID • @1 OPENPAR params CLOSEPAR composto_decl
 
     EOL      shift, and go to state 12
     OPENKEY  shift, and go to state 13
 
-    $default  reduce using rule 10 ($@1)
+    $default  reduce using rule 10 (@1)
 
-    $@1  go to state 14
+    @1  go to state 14
 
 
 State 12
@@ -358,7 +358,7 @@ State 13
 
 State 14
 
-   11 fun_declaracao: tipo_especificador ID $@1 • OPENPAR params CLOSEPAR composto_decl
+   11 fun_declaracao: tipo_especificador ID @1 • OPENPAR params CLOSEPAR composto_decl
 
     OPENPAR  shift, and go to state 16
 
@@ -372,7 +372,7 @@ State 15
 
 State 16
 
-   11 fun_declaracao: tipo_especificador ID $@1 OPENPAR • params CLOSEPAR composto_decl
+   11 fun_declaracao: tipo_especificador ID @1 OPENPAR • params CLOSEPAR composto_decl
 
     INT   shift, and go to state 1
     VOID  shift, and go to state 18
@@ -409,7 +409,7 @@ State 19
 
 State 20
 
-   11 fun_declaracao: tipo_especificador ID $@1 OPENPAR params • CLOSEPAR composto_decl
+   11 fun_declaracao: tipo_especificador ID @1 OPENPAR params • CLOSEPAR composto_decl
 
     CLOSEPAR  shift, and go to state 25
 
@@ -450,7 +450,7 @@ State 24
 
 State 25
 
-   11 fun_declaracao: tipo_especificador ID $@1 OPENPAR params CLOSEPAR • composto_decl
+   11 fun_declaracao: tipo_especificador ID @1 OPENPAR params CLOSEPAR • composto_decl
 
     OPENCOL  shift, and go to state 28
 
@@ -486,7 +486,7 @@ State 28
 
 State 29
 
-   11 fun_declaracao: tipo_especificador ID $@1 OPENPAR params CLOSEPAR composto_decl •
+   11 fun_declaracao: tipo_especificador ID @1 OPENPAR params CLOSEPAR composto_decl •
 
     $default  reduce using rule 11 (fun_declaracao)
 
