@@ -1,0 +1,1024 @@
+========================================
+RELATÓRIO DE TESTES DO COMPILADOR C-
+Data: Thu Dec  3 20:50:20 -03 2026
+========================================
+
+========================================
+ARQUIVO: teste_argumento.c
+========================================
+ERRO SEMÂNTICO: soma LINHA: 10
+ERRO SEMÂNTICO: output LINHA: 12
+
+Programa sintaticamente correto!
+
+========== TABELA DE SIMBOLOS ==========
+IDENTIFICADOR      TIPO         ESCOPO       VETOR      TAMANHO    LINHA     
+--------------------------------------------------------------------------
+resultado          int          main         NAO        0          8         
+main               function     global       NAO        0          6         
+   Retorno: void | Parametros: nenhum
+b                  int          soma         NAO        0          1         
+a                  int          soma         NAO        0          1         
+soma               function     global       NAO        0          1         
+   Retorno: int | Parametros: int, int
+========================================
+
+
+========== ARVORE SINTATICA ==========
+- Programa [linha 1]
+    - Declaracoes [linha 1]
+        - Funcao: soma [linha 1]
+            - Retorno: int [linha 1]
+            - Parametros
+                - Parametro: a [linha 1]
+                    - Tipo: int [linha 1]
+                - Parametro: b [linha 1]
+                    - Tipo: int [linha 1]
+            - Bloco
+                - Declaracoes locais
+                - Comandos
+                    - RETURN [linha 3]
+                        - Adicao [linha 3]
+                            - Variavel: a [linha 3]
+                            - Variavel: b [linha 3]
+        - Funcao: main [linha 6]
+            - Retorno: void [linha 6]
+            - Parametros: void
+            - Bloco
+                - Declaracoes locais
+                    - Variavel: resultado [linha 8]
+                        - Tipo: int [linha 8]
+                - Comandos
+                    - Expressao [linha 10]
+                        - Atribuicao [linha 10]
+                            - Variavel: resultado [linha 10]
+                            - Chamada de funcao: soma [linha 10]
+                                - Argumentos
+                                    - Numero: 10 [linha 10]
+                    - Expressao [linha 12]
+                        - Chamada de funcao: output [linha 12]
+                            - Argumentos
+                                - Variavel: resultado [linha 12]
+                                - Numero: 20 [linha 12]
+                    - RETURN [linha 14]
+======================================
+
+Programa possui erros semanticos.
+
+========================================
+ARQUIVO: teste_codigo_ok.c
+========================================
+
+Programa sintaticamente correto!
+
+========== TABELA DE SIMBOLOS ==========
+IDENTIFICADOR      TIPO         ESCOPO       VETOR      TAMANHO    LINHA     
+--------------------------------------------------------------------------
+i                  int          main         NAO        0          36        
+main               function     global       NAO        0          34        
+   Retorno: void | Parametros: nenhum
+t                  int          sort         NAO        0          25        
+k                  int          sort         NAO        0          22        
+i                  int          sort         NAO        0          22        
+high               int          sort         NAO        0          21        
+low                int          sort         NAO        0          21        
+a                  int          sort         SIM        -1         21        
+sort               function     global       NAO        0          21        
+   Retorno: void | Parametros: int[], int, int
+k                  int          minloc       NAO        0          7         
+x                  int          minloc       NAO        0          7         
+i                  int          minloc       NAO        0          7         
+high               int          minloc       NAO        0          6         
+low                int          minloc       NAO        0          6         
+a                  int          minloc       SIM        -1         6         
+minloc             function     global       NAO        0          6         
+   Retorno: int | Parametros: int[], int, int
+vet                int          global       SIM        10         4         
+========================================
+
+
+========== ARVORE SINTATICA ==========
+- Programa [linha 1]
+    - Declaracoes [linha 1]
+        - Vetor: vet [linha 4]
+            - Tipo: int [linha 4]
+            - Tamanho: 10 [linha 4]
+        - Funcao: minloc [linha 6]
+            - Retorno: int [linha 6]
+            - Parametros
+                - Parametro vetor: a [linha 6]
+                    - Tipo: int[] [linha 6]
+                - Parametro: low [linha 6]
+                    - Tipo: int [linha 6]
+                - Parametro: high [linha 6]
+                    - Tipo: int [linha 6]
+            - Bloco
+                - Declaracoes locais
+                    - Variavel: i [linha 7]
+                        - Tipo: int [linha 7]
+                    - Variavel: x [linha 7]
+                        - Tipo: int [linha 7]
+                    - Variavel: k [linha 7]
+                        - Tipo: int [linha 7]
+                - Comandos
+                    - Expressao [linha 8]
+                        - Atribuicao [linha 8]
+                            - Variavel: k [linha 8]
+                            - Variavel: low [linha 8]
+                    - Expressao [linha 9]
+                        - Atribuicao [linha 9]
+                            - Variavel: x [linha 9]
+                            - Acesso ao vetor: a [linha 9]
+                                - Variavel: low [linha 9]
+                    - Expressao [linha 10]
+                        - Atribuicao [linha 10]
+                            - Variavel: i [linha 10]
+                            - Adicao [linha 10]
+                                - Variavel: low [linha 10]
+                                - Numero: 1 [linha 10]
+                    - WHILE [linha 11]
+                        - Menor [linha 11]
+                            - Variavel: i [linha 11]
+                            - Variavel: high [linha 11]
+                        - Bloco
+                            - Declaracoes locais
+                            - Comandos
+                                - IF [linha 12]
+                                    - Menor [linha 12]
+                                        - Acesso ao vetor: a [linha 12]
+                                            - Variavel: i [linha 12]
+                                        - Variavel: x [linha 12]
+                                    - Bloco
+                                        - Declaracoes locais
+                                        - Comandos
+                                            - Expressao [linha 13]
+                                                - Atribuicao [linha 13]
+                                                    - Variavel: x [linha 13]
+                                                    - Acesso ao vetor: a [linha 13]
+                                                        - Variavel: i [linha 13]
+                                            - Expressao [linha 14]
+                                                - Atribuicao [linha 14]
+                                                    - Variavel: k [linha 14]
+                                                    - Variavel: i [linha 14]
+                                - Expressao [linha 16]
+                                    - Atribuicao [linha 16]
+                                        - Variavel: i [linha 16]
+                                        - Adicao [linha 16]
+                                            - Variavel: i [linha 16]
+                                            - Numero: 1 [linha 16]
+                    - RETURN [linha 18]
+                        - Variavel: k [linha 18]
+        - Funcao: sort [linha 21]
+            - Retorno: void [linha 21]
+            - Parametros
+                - Parametro vetor: a [linha 21]
+                    - Tipo: int[] [linha 21]
+                - Parametro: low [linha 21]
+                    - Tipo: int [linha 21]
+                - Parametro: high [linha 21]
+                    - Tipo: int [linha 21]
+            - Bloco
+                - Declaracoes locais
+                    - Variavel: i [linha 22]
+                        - Tipo: int [linha 22]
+                    - Variavel: k [linha 22]
+                        - Tipo: int [linha 22]
+                - Comandos
+                    - Expressao [linha 23]
+                        - Atribuicao [linha 23]
+                            - Variavel: i [linha 23]
+                            - Variavel: low [linha 23]
+                    - WHILE [linha 24]
+                        - Menor ou igual [linha 24]
+                            - Variavel: i [linha 24]
+                            - Subtracao [linha 24]
+                                - Variavel: high [linha 24]
+                                - Numero: 1 [linha 24]
+                        - Bloco
+                            - Declaracoes locais
+                                - Variavel: t [linha 25]
+                                    - Tipo: int [linha 25]
+                            - Comandos
+                                - Expressao [linha 26]
+                                    - Atribuicao [linha 26]
+                                        - Variavel: k [linha 26]
+                                        - Chamada de funcao: minloc [linha 26]
+                                            - Argumentos
+                                                - Variavel: a [linha 26]
+                                                - Variavel: i [linha 26]
+                                                - Variavel: high [linha 26]
+                                - Expressao [linha 27]
+                                    - Atribuicao [linha 27]
+                                        - Variavel: t [linha 27]
+                                        - Acesso ao vetor: a [linha 27]
+                                            - Variavel: k [linha 27]
+                                - Expressao [linha 28]
+                                    - Atribuicao [linha 28]
+                                        - Acesso ao vetor: a [linha 28]
+                                            - Variavel: k [linha 28]
+                                        - Acesso ao vetor: a [linha 28]
+                                            - Variavel: i [linha 28]
+                                - Expressao [linha 29]
+                                    - Atribuicao [linha 29]
+                                        - Acesso ao vetor: a [linha 29]
+                                            - Variavel: i [linha 29]
+                                        - Variavel: t [linha 29]
+                                - Expressao [linha 30]
+                                    - Atribuicao [linha 30]
+                                        - Variavel: i [linha 30]
+                                        - Adicao [linha 30]
+                                            - Variavel: i [linha 30]
+                                            - Numero: 1 [linha 30]
+        - Funcao: main [linha 34]
+            - Retorno: void [linha 34]
+            - Parametros: void
+            - Bloco
+                - Declaracoes locais
+                    - Variavel: i [linha 36]
+                        - Tipo: int [linha 36]
+                - Comandos
+                    - Expressao [linha 37]
+                        - Atribuicao [linha 37]
+                            - Variavel: i [linha 37]
+                            - Numero: 0 [linha 37]
+                    - WHILE [linha 38]
+                        - Menor [linha 38]
+                            - Variavel: i [linha 38]
+                            - Numero: 10 [linha 38]
+                        - Bloco
+                            - Declaracoes locais
+                            - Comandos
+                                - Expressao [linha 39]
+                                    - Atribuicao [linha 39]
+                                        - Acesso ao vetor: vet [linha 39]
+                                            - Variavel: i [linha 39]
+                                        - Chamada de funcao: input [linha 39]
+                                            - Argumentos
+                                - Expressao [linha 40]
+                                    - Atribuicao [linha 40]
+                                        - Variavel: i [linha 40]
+                                        - Adicao [linha 40]
+                                            - Variavel: i [linha 40]
+                                            - Numero: 1 [linha 40]
+                    - Expressao [linha 42]
+                        - Chamada de funcao: sort [linha 42]
+                            - Argumentos
+                                - Variavel: vet [linha 42]
+                                - Numero: 0 [linha 42]
+                                - Numero: 10 [linha 42]
+                    - Expressao [linha 43]
+                        - Atribuicao [linha 43]
+                            - Variavel: i [linha 43]
+                            - Numero: 0 [linha 43]
+                    - WHILE [linha 44]
+                        - Menor [linha 44]
+                            - Variavel: i [linha 44]
+                            - Numero: 10 [linha 44]
+                        - Bloco
+                            - Declaracoes locais
+                            - Comandos
+                                - Expressao [linha 45]
+                                    - Chamada de funcao: output [linha 45]
+                                        - Argumentos
+                                            - Acesso ao vetor: vet [linha 45]
+                                                - Variavel: i [linha 45]
+                                - Expressao [linha 46]
+                                    - Atribuicao [linha 46]
+                                        - Variavel: i [linha 46]
+                                        - Adicao [linha 46]
+                                            - Variavel: i [linha 46]
+                                            - Numero: 1 [linha 46]
+======================================
+
+Nenhum erro semantico encontrado.
+
+========================================
+ARQUIVO: teste_duplicado.c
+========================================
+ERRO SEMÂNTICO: x LINHA: 2
+ERRO SEMÂNTICO: y LINHA: 7
+
+Programa sintaticamente correto!
+
+========== TABELA DE SIMBOLOS ==========
+IDENTIFICADOR      TIPO         ESCOPO       VETOR      TAMANHO    LINHA     
+--------------------------------------------------------------------------
+y                  int          main         NAO        0          6         
+main               function     global       NAO        0          4         
+   Retorno: void | Parametros: nenhum
+x                  int          global       NAO        0          1         
+========================================
+
+
+========== ARVORE SINTATICA ==========
+- Programa [linha 1]
+    - Declaracoes [linha 1]
+        - Variavel: x [linha 1]
+            - Tipo: int [linha 1]
+        - Variavel: x [linha 2]
+            - Tipo: int [linha 2]
+        - Funcao: main [linha 4]
+            - Retorno: void [linha 4]
+            - Parametros: void
+            - Bloco
+                - Declaracoes locais
+                    - Variavel: y [linha 6]
+                        - Tipo: int [linha 6]
+                    - Variavel: y [linha 7]
+                        - Tipo: int [linha 7]
+                - Comandos
+======================================
+
+Programa possui erros semanticos.
+
+========================================
+ARQUIVO: teste_erro.c
+========================================
+ERRO SINTÁTICO: x LINHA: 1
+
+Programa possui erros sintaticos.
+
+========================================
+ARQUIVO: teste_funcao.c
+========================================
+
+Programa sintaticamente correto!
+
+========== TABELA DE SIMBOLOS ==========
+IDENTIFICADOR      TIPO         ESCOPO       VETOR      TAMANHO    LINHA     
+--------------------------------------------------------------------------
+resultado          int          main         NAO        0          8         
+main               function     global       NAO        0          6         
+   Retorno: void | Parametros: nenhum
+b                  int          soma         NAO        0          1         
+a                  int          soma         NAO        0          1         
+soma               function     global       NAO        0          1         
+   Retorno: int | Parametros: int, int
+========================================
+
+
+========== ARVORE SINTATICA ==========
+- Programa [linha 1]
+    - Declaracoes [linha 1]
+        - Funcao: soma [linha 1]
+            - Retorno: int [linha 1]
+            - Parametros
+                - Parametro: a [linha 1]
+                    - Tipo: int [linha 1]
+                - Parametro: b [linha 1]
+                    - Tipo: int [linha 1]
+            - Bloco
+                - Declaracoes locais
+                - Comandos
+                    - RETURN [linha 3]
+                        - Adicao [linha 3]
+                            - Variavel: a [linha 3]
+                            - Variavel: b [linha 3]
+        - Funcao: main [linha 6]
+            - Retorno: void [linha 6]
+            - Parametros: void
+            - Bloco
+                - Declaracoes locais
+                    - Variavel: resultado [linha 8]
+                        - Tipo: int [linha 8]
+                - Comandos
+                    - Expressao [linha 10]
+                        - Atribuicao [linha 10]
+                            - Variavel: resultado [linha 10]
+                            - Chamada de funcao: soma [linha 10]
+                                - Argumentos
+                                    - Numero: 10 [linha 10]
+                                    - Numero: 20 [linha 10]
+                    - Expressao [linha 12]
+                        - Chamada de funcao: output [linha 12]
+                            - Argumentos
+                                - Variavel: resultado [linha 12]
+                    - RETURN [linha 14]
+======================================
+
+Nenhum erro semantico encontrado.
+
+========================================
+ARQUIVO: teste_funcao_declarada.c
+========================================
+ERRO SEMÂNTICO: multiplicar LINHA: 5
+
+Programa sintaticamente correto!
+
+========== TABELA DE SIMBOLOS ==========
+IDENTIFICADOR      TIPO         ESCOPO       VETOR      TAMANHO    LINHA     
+--------------------------------------------------------------------------
+resultado          int          main         NAO        0          3         
+main               function     global       NAO        0          1         
+   Retorno: void | Parametros: nenhum
+========================================
+
+
+========== ARVORE SINTATICA ==========
+- Programa [linha 1]
+    - Declaracoes [linha 1]
+        - Funcao: main [linha 1]
+            - Retorno: void [linha 1]
+            - Parametros: void
+            - Bloco
+                - Declaracoes locais
+                    - Variavel: resultado [linha 3]
+                        - Tipo: int [linha 3]
+                - Comandos
+                    - Expressao [linha 5]
+                        - Atribuicao [linha 5]
+                            - Variavel: resultado [linha 5]
+                            - Chamada de funcao: multiplicar [linha 5]
+                                - Argumentos
+                                    - Numero: 10 [linha 5]
+                                    - Numero: 20 [linha 5]
+                    - RETURN [linha 7]
+======================================
+
+Programa possui erros semanticos.
+
+========================================
+ARQUIVO: teste_if_else_return.c
+========================================
+
+Programa sintaticamente correto!
+
+========== TABELA DE SIMBOLOS ==========
+IDENTIFICADOR      TIPO         ESCOPO       VETOR      TAMANHO    LINHA     
+--------------------------------------------------------------------------
+a                  int          main         NAO        0          11        
+main               function     global       NAO        0          9         
+   Retorno: void | Parametros: nenhum
+x                  int          calcular     NAO        0          1         
+calcular           function     global       NAO        0          1         
+   Retorno: int | Parametros: int
+========================================
+
+
+========== ARVORE SINTATICA ==========
+- Programa [linha 1]
+    - Declaracoes [linha 1]
+        - Funcao: calcular [linha 1]
+            - Retorno: int [linha 1]
+            - Parametros
+                - Parametro: x [linha 1]
+                    - Tipo: int [linha 1]
+            - Bloco
+                - Declaracoes locais
+                - Comandos
+                    - IF-ELSE [linha 3]
+                        - Maior [linha 3]
+                            - Variavel: x [linha 3]
+                            - Numero: 0 [linha 3]
+                        - RETURN [linha 4]
+                            - Variavel: x [linha 4]
+                        - RETURN [linha 6]
+                            - Numero: 0 [linha 6]
+        - Funcao: main [linha 9]
+            - Retorno: void [linha 9]
+            - Parametros: void
+            - Bloco
+                - Declaracoes locais
+                    - Variavel: a [linha 11]
+                        - Tipo: int [linha 11]
+                - Comandos
+                    - Expressao [linha 12]
+                        - Atribuicao [linha 12]
+                            - Variavel: a [linha 12]
+                            - Chamada de funcao: calcular [linha 12]
+                                - Argumentos
+                                    - Numero: 5 [linha 12]
+======================================
+
+Nenhum erro semantico encontrado.
+
+========================================
+ARQUIVO: teste_int_return.c
+========================================
+ERRO SEMÂNTICO: calcular LINHA: 1
+
+Programa sintaticamente correto!
+
+========== TABELA DE SIMBOLOS ==========
+IDENTIFICADOR      TIPO         ESCOPO       VETOR      TAMANHO    LINHA     
+--------------------------------------------------------------------------
+a                  int          main         NAO        0          9         
+main               function     global       NAO        0          7         
+   Retorno: void | Parametros: nenhum
+resultado          int          calcular     NAO        0          3         
+x                  int          calcular     NAO        0          1         
+calcular           function     global       NAO        0          1         
+   Retorno: int | Parametros: int
+========================================
+
+
+========== ARVORE SINTATICA ==========
+- Programa [linha 1]
+    - Declaracoes [linha 1]
+        - Funcao: calcular [linha 1]
+            - Retorno: int [linha 1]
+            - Parametros
+                - Parametro: x [linha 1]
+                    - Tipo: int [linha 1]
+            - Bloco
+                - Declaracoes locais
+                    - Variavel: resultado [linha 3]
+                        - Tipo: int [linha 3]
+                - Comandos
+                    - Expressao [linha 4]
+                        - Atribuicao [linha 4]
+                            - Variavel: resultado [linha 4]
+                            - Adicao [linha 4]
+                                - Variavel: x [linha 4]
+                                - Numero: 10 [linha 4]
+        - Funcao: main [linha 7]
+            - Retorno: void [linha 7]
+            - Parametros: void
+            - Bloco
+                - Declaracoes locais
+                    - Variavel: a [linha 9]
+                        - Tipo: int [linha 9]
+                - Comandos
+                    - Expressao [linha 10]
+                        - Atribuicao [linha 10]
+                            - Variavel: a [linha 10]
+                            - Chamada de funcao: calcular [linha 10]
+                                - Argumentos
+                                    - Numero: 5 [linha 10]
+======================================
+
+Programa possui erros semanticos.
+
+========================================
+ARQUIVO: teste_nao_declarado.c
+========================================
+ERRO SEMÂNTICO: z LINHA: 9
+
+Programa sintaticamente correto!
+
+========== TABELA DE SIMBOLOS ==========
+IDENTIFICADOR      TIPO         ESCOPO       VETOR      TAMANHO    LINHA     
+--------------------------------------------------------------------------
+y                  int          main         NAO        0          5         
+main               function     global       NAO        0          3         
+   Retorno: void | Parametros: nenhum
+x                  int          global       NAO        0          1         
+========================================
+
+
+========== ARVORE SINTATICA ==========
+- Programa [linha 1]
+    - Declaracoes [linha 1]
+        - Variavel: x [linha 1]
+            - Tipo: int [linha 1]
+        - Funcao: main [linha 3]
+            - Retorno: void [linha 3]
+            - Parametros: void
+            - Bloco
+                - Declaracoes locais
+                    - Variavel: y [linha 5]
+                        - Tipo: int [linha 5]
+                - Comandos
+                    - Expressao [linha 7]
+                        - Atribuicao [linha 7]
+                            - Variavel: x [linha 7]
+                            - Numero: 10 [linha 7]
+                    - Expressao [linha 8]
+                        - Atribuicao [linha 8]
+                            - Variavel: y [linha 8]
+                            - Numero: 20 [linha 8]
+                    - Expressao [linha 9]
+                        - Atribuicao [linha 9]
+                            - Variavel: z [linha 9]
+                            - Numero: 30 [linha 9]
+                    - RETURN [linha 11]
+======================================
+
+Programa possui erros semanticos.
+
+========================================
+ARQUIVO: teste_path_cond.c
+========================================
+ERRO SEMÂNTICO: calcular LINHA: 1
+
+Programa sintaticamente correto!
+
+========== TABELA DE SIMBOLOS ==========
+IDENTIFICADOR      TIPO         ESCOPO       VETOR      TAMANHO    LINHA     
+--------------------------------------------------------------------------
+a                  int          main         NAO        0          10        
+main               function     global       NAO        0          8         
+   Retorno: void | Parametros: nenhum
+x                  int          calcular     NAO        0          1         
+calcular           function     global       NAO        0          1         
+   Retorno: int | Parametros: int
+========================================
+
+
+========== ARVORE SINTATICA ==========
+- Programa [linha 1]
+    - Declaracoes [linha 1]
+        - Funcao: calcular [linha 1]
+            - Retorno: int [linha 1]
+            - Parametros
+                - Parametro: x [linha 1]
+                    - Tipo: int [linha 1]
+            - Bloco
+                - Declaracoes locais
+                - Comandos
+                    - IF [linha 3]
+                        - Maior [linha 3]
+                            - Variavel: x [linha 3]
+                            - Numero: 0 [linha 3]
+                        - RETURN [linha 4]
+                            - Variavel: x [linha 4]
+        - Funcao: main [linha 8]
+            - Retorno: void [linha 8]
+            - Parametros: void
+            - Bloco
+                - Declaracoes locais
+                    - Variavel: a [linha 10]
+                        - Tipo: int [linha 10]
+                - Comandos
+                    - Expressao [linha 11]
+                        - Atribuicao [linha 11]
+                            - Variavel: a [linha 11]
+                            - Chamada de funcao: calcular [linha 11]
+                                - Argumentos
+                                    - Numero: 5 [linha 11]
+======================================
+
+Programa possui erros semanticos.
+
+========================================
+ARQUIVO: teste_retorno_errado.c
+========================================
+ERRO SEMÂNTICO: return LINHA: 3
+ERRO SEMÂNTICO: return LINHA: 8
+ERRO SEMÂNTICO: return LINHA: 13
+ERRO SEMÂNTICO: atribuicao LINHA: 20
+
+Programa sintaticamente correto!
+
+========== TABELA DE SIMBOLOS ==========
+IDENTIFICADOR      TIPO         ESCOPO       VETOR      TAMANHO    LINHA     
+--------------------------------------------------------------------------
+resultado          int          main         NAO        0          18        
+main               function     global       NAO        0          16        
+   Retorno: void | Parametros: nenhum
+numero             function     global       NAO        0          11        
+   Retorno: int | Parametros: nenhum
+procedimento       function     global       NAO        0          6         
+   Retorno: void | Parametros: nenhum
+b                  int          soma         NAO        0          1         
+a                  int          soma         NAO        0          1         
+soma               function     global       NAO        0          1         
+   Retorno: int | Parametros: int, int
+========================================
+
+
+========== ARVORE SINTATICA ==========
+- Programa [linha 1]
+    - Declaracoes [linha 1]
+        - Funcao: soma [linha 1]
+            - Retorno: int [linha 1]
+            - Parametros
+                - Parametro: a [linha 1]
+                    - Tipo: int [linha 1]
+                - Parametro: b [linha 1]
+                    - Tipo: int [linha 1]
+            - Bloco
+                - Declaracoes locais
+                - Comandos
+                    - RETURN [linha 3]
+        - Funcao: procedimento [linha 6]
+            - Retorno: void [linha 6]
+            - Parametros: void
+            - Bloco
+                - Declaracoes locais
+                - Comandos
+                    - RETURN [linha 8]
+                        - Numero: 10 [linha 8]
+        - Funcao: numero [linha 11]
+            - Retorno: int [linha 11]
+            - Parametros: void
+            - Bloco
+                - Declaracoes locais
+                - Comandos
+                    - RETURN [linha 13]
+                        - Chamada de funcao: procedimento [linha 13]
+                            - Argumentos
+        - Funcao: main [linha 16]
+            - Retorno: void [linha 16]
+            - Parametros: void
+            - Bloco
+                - Declaracoes locais
+                    - Variavel: resultado [linha 18]
+                        - Tipo: int [linha 18]
+                - Comandos
+                    - Expressao [linha 20]
+                        - Atribuicao [linha 20]
+                            - Variavel: resultado [linha 20]
+                            - Chamada de funcao: procedimento [linha 20]
+                                - Argumentos
+                    - RETURN [linha 22]
+======================================
+
+Programa possui erros semanticos.
+
+========================================
+ARQUIVO: teste_return_after_if.c
+========================================
+
+Programa sintaticamente correto!
+
+========== TABELA DE SIMBOLOS ==========
+IDENTIFICADOR      TIPO         ESCOPO       VETOR      TAMANHO    LINHA     
+--------------------------------------------------------------------------
+a                  int          main         NAO        0          11        
+main               function     global       NAO        0          9         
+   Retorno: void | Parametros: nenhum
+x                  int          calcular     NAO        0          1         
+calcular           function     global       NAO        0          1         
+   Retorno: int | Parametros: int
+========================================
+
+
+========== ARVORE SINTATICA ==========
+- Programa [linha 1]
+    - Declaracoes [linha 1]
+        - Funcao: calcular [linha 1]
+            - Retorno: int [linha 1]
+            - Parametros
+                - Parametro: x [linha 1]
+                    - Tipo: int [linha 1]
+            - Bloco
+                - Declaracoes locais
+                - Comandos
+                    - IF [linha 3]
+                        - Maior [linha 3]
+                            - Variavel: x [linha 3]
+                            - Numero: 0 [linha 3]
+                        - Expressao [linha 4]
+                            - Atribuicao [linha 4]
+                                - Variavel: x [linha 4]
+                                - Numero: 10 [linha 4]
+                    - RETURN [linha 6]
+                        - Variavel: x [linha 6]
+        - Funcao: main [linha 9]
+            - Retorno: void [linha 9]
+            - Parametros: void
+            - Bloco
+                - Declaracoes locais
+                    - Variavel: a [linha 11]
+                        - Tipo: int [linha 11]
+                - Comandos
+                    - Expressao [linha 12]
+                        - Atribuicao [linha 12]
+                            - Variavel: a [linha 12]
+                            - Chamada de funcao: calcular [linha 12]
+                                - Argumentos
+                                    - Numero: 5 [linha 12]
+======================================
+
+Nenhum erro semantico encontrado.
+
+========================================
+ARQUIVO: teste_tipo_correto.c
+========================================
+
+Programa sintaticamente correto!
+
+========== TABELA DE SIMBOLOS ==========
+IDENTIFICADOR      TIPO         ESCOPO       VETOR      TAMANHO    LINHA     
+--------------------------------------------------------------------------
+resultado          int          main         NAO        0          14        
+valores            int          main         SIM        5          13        
+main               function     global       NAO        0          11        
+   Retorno: void | Parametros: nenhum
+a                  int          primeiro     SIM        -1         6         
+primeiro           function     global       NAO        0          6         
+   Retorno: int | Parametros: int[]
+b                  int          soma         NAO        0          1         
+a                  int          soma         NAO        0          1         
+soma               function     global       NAO        0          1         
+   Retorno: int | Parametros: int, int
+========================================
+
+
+========== ARVORE SINTATICA ==========
+- Programa [linha 1]
+    - Declaracoes [linha 1]
+        - Funcao: soma [linha 1]
+            - Retorno: int [linha 1]
+            - Parametros
+                - Parametro: a [linha 1]
+                    - Tipo: int [linha 1]
+                - Parametro: b [linha 1]
+                    - Tipo: int [linha 1]
+            - Bloco
+                - Declaracoes locais
+                - Comandos
+                    - RETURN [linha 3]
+                        - Adicao [linha 3]
+                            - Variavel: a [linha 3]
+                            - Variavel: b [linha 3]
+        - Funcao: primeiro [linha 6]
+            - Retorno: int [linha 6]
+            - Parametros
+                - Parametro vetor: a [linha 6]
+                    - Tipo: int[] [linha 6]
+            - Bloco
+                - Declaracoes locais
+                - Comandos
+                    - RETURN [linha 8]
+                        - Acesso ao vetor: a [linha 8]
+                            - Numero: 0 [linha 8]
+        - Funcao: main [linha 11]
+            - Retorno: void [linha 11]
+            - Parametros: void
+            - Bloco
+                - Declaracoes locais
+                    - Vetor: valores [linha 13]
+                        - Tipo: int [linha 13]
+                        - Tamanho: 5 [linha 13]
+                    - Variavel: resultado [linha 14]
+                        - Tipo: int [linha 14]
+                - Comandos
+                    - Expressao [linha 16]
+                        - Atribuicao [linha 16]
+                            - Variavel: resultado [linha 16]
+                            - Chamada de funcao: soma [linha 16]
+                                - Argumentos
+                                    - Numero: 10 [linha 16]
+                                    - Numero: 20 [linha 16]
+                    - Expressao [linha 17]
+                        - Atribuicao [linha 17]
+                            - Variavel: resultado [linha 17]
+                            - Chamada de funcao: primeiro [linha 17]
+                                - Argumentos
+                                    - Variavel: valores [linha 17]
+                    - Expressao [linha 19]
+                        - Chamada de funcao: output [linha 19]
+                            - Argumentos
+                                - Variavel: resultado [linha 19]
+                    - RETURN [linha 21]
+======================================
+
+Nenhum erro semantico encontrado.
+
+========================================
+ARQUIVO: teste_tipos_errados.c
+========================================
+ERRO SEMÂNTICO: primeiro LINHA: 23
+ERRO SEMÂNTICO: vetor LINHA: 25
+ERRO SEMÂNTICO: primeiro LINHA: 27
+
+Programa sintaticamente correto!
+
+========== TABELA DE SIMBOLOS ==========
+IDENTIFICADOR      TIPO         ESCOPO       VETOR      TAMANHO    LINHA     
+--------------------------------------------------------------------------
+resultado          int          main         NAO        0          19        
+dados              int          main         SIM        5          18        
+main               function     global       NAO        0          16        
+   Retorno: void | Parametros: nenhum
+semRetorno         function     global       NAO        0          11        
+   Retorno: void | Parametros: nenhum
+a                  int          vetor        SIM        -1         6         
+vetor              function     global       NAO        0          6         
+   Retorno: int | Parametros: int[]
+a                  int          primeiro     NAO        0          1         
+primeiro           function     global       NAO        0          1         
+   Retorno: int | Parametros: int
+========================================
+
+
+========== ARVORE SINTATICA ==========
+- Programa [linha 1]
+    - Declaracoes [linha 1]
+        - Funcao: primeiro [linha 1]
+            - Retorno: int [linha 1]
+            - Parametros
+                - Parametro: a [linha 1]
+                    - Tipo: int [linha 1]
+            - Bloco
+                - Declaracoes locais
+                - Comandos
+                    - RETURN [linha 3]
+                        - Variavel: a [linha 3]
+        - Funcao: vetor [linha 6]
+            - Retorno: int [linha 6]
+            - Parametros
+                - Parametro vetor: a [linha 6]
+                    - Tipo: int[] [linha 6]
+            - Bloco
+                - Declaracoes locais
+                - Comandos
+                    - RETURN [linha 8]
+                        - Acesso ao vetor: a [linha 8]
+                            - Numero: 0 [linha 8]
+        - Funcao: semRetorno [linha 11]
+            - Retorno: void [linha 11]
+            - Parametros: void
+            - Bloco
+                - Declaracoes locais
+                - Comandos
+                    - RETURN [linha 13]
+        - Funcao: main [linha 16]
+            - Retorno: void [linha 16]
+            - Parametros: void
+            - Bloco
+                - Declaracoes locais
+                    - Vetor: dados [linha 18]
+                        - Tipo: int [linha 18]
+                        - Tamanho: 5 [linha 18]
+                    - Variavel: resultado [linha 19]
+                        - Tipo: int [linha 19]
+                - Comandos
+                    - Expressao [linha 21]
+                        - Atribuicao [linha 21]
+                            - Variavel: resultado [linha 21]
+                            - Chamada de funcao: primeiro [linha 21]
+                                - Argumentos
+                                    - Numero: 10 [linha 21]
+                    - Expressao [linha 23]
+                        - Atribuicao [linha 23]
+                            - Variavel: resultado [linha 23]
+                            - Chamada de funcao: primeiro [linha 23]
+                                - Argumentos
+                                    - Variavel: dados [linha 23]
+                    - Expressao [linha 25]
+                        - Atribuicao [linha 25]
+                            - Variavel: resultado [linha 25]
+                            - Chamada de funcao: vetor [linha 25]
+                                - Argumentos
+                                    - Numero: 10 [linha 25]
+                    - Expressao [linha 27]
+                        - Atribuicao [linha 27]
+                            - Variavel: resultado [linha 27]
+                            - Chamada de funcao: primeiro [linha 27]
+                                - Argumentos
+                                    - Chamada de funcao: semRetorno [linha 27]
+                                        - Argumentos
+                    - RETURN [linha 29]
+======================================
+
+Programa possui erros semanticos.
+
+========================================
+ARQUIVO: teste_while_return.c
+========================================
+ERRO SEMÂNTICO: calcular LINHA: 1
+
+Programa sintaticamente correto!
+
+========== TABELA DE SIMBOLOS ==========
+IDENTIFICADOR      TIPO         ESCOPO       VETOR      TAMANHO    LINHA     
+--------------------------------------------------------------------------
+a                  int          main         NAO        0          9         
+main               function     global       NAO        0          7         
+   Retorno: void | Parametros: nenhum
+x                  int          calcular     NAO        0          1         
+calcular           function     global       NAO        0          1         
+   Retorno: int | Parametros: int
+========================================
+
+
+========== ARVORE SINTATICA ==========
+- Programa [linha 1]
+    - Declaracoes [linha 1]
+        - Funcao: calcular [linha 1]
+            - Retorno: int [linha 1]
+            - Parametros
+                - Parametro: x [linha 1]
+                    - Tipo: int [linha 1]
+            - Bloco
+                - Declaracoes locais
+                - Comandos
+                    - WHILE [linha 3]
+                        - Maior [linha 3]
+                            - Variavel: x [linha 3]
+                            - Numero: 0 [linha 3]
+                        - RETURN [linha 4]
+                            - Variavel: x [linha 4]
+        - Funcao: main [linha 7]
+            - Retorno: void [linha 7]
+            - Parametros: void
+            - Bloco
+                - Declaracoes locais
+                    - Variavel: a [linha 9]
+                        - Tipo: int [linha 9]
+                - Comandos
+                    - Expressao [linha 10]
+                        - Atribuicao [linha 10]
+                            - Variavel: a [linha 10]
+                            - Chamada de funcao: calcular [linha 10]
+                                - Argumentos
+                                    - Numero: 5 [linha 10]
+======================================
+
+Programa possui erros semanticos.
+
+========================================
+FIM DOS TESTES
