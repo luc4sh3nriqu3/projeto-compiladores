@@ -9,6 +9,7 @@
 #include <string.h>
 
 #include "symbol_table.h"
+#include "ir.h"
 
 int yylex(void);
 void yyerror(const char *s);
@@ -965,8 +966,10 @@ int main(int argc, char *argv[])
 
         if (semantic_errors > 0)
             printf("Programa possui erros semanticos.\n");
-        else
+        else {
             printf("Nenhum erro semantico encontrado.\n");
+            ir_generate(stdout, syntax_tree);
+        }
     }
     else {
         printf("\nPrograma possui erros sintaticos.\n");

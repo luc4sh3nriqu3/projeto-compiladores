@@ -1,6 +1,6 @@
-========================================
+﻿========================================
 RELATÓRIO DE TESTES DO COMPILADOR C-
-Data: Thu Dec  3 20:50:20 -03 2026
+Data: 12/07/2026 21:08:42
 ========================================
 
 ========================================
@@ -292,6 +292,96 @@ vet                int          global       SIM        10         4
 
 Nenhum erro semantico encontrado.
 
+========== CODIGO INTERMEDIARIO (TRES ENDERECOS) ==========
+    global_array vet, 10
+
+func minloc:
+    param a[]
+    param low
+    param high
+    local i
+    local x
+    local k
+    k = low
+    t0 = a[low]
+    x = t0
+    t1 = low + 1
+    i = t1
+L0:
+    t2 = i < high
+    ifFalse t2 goto L1
+    t3 = a[i]
+    t4 = t3 < x
+    ifFalse t4 goto L2
+    t5 = a[i]
+    x = t5
+    k = i
+L2:
+    t6 = i + 1
+    i = t6
+    goto L0
+L1:
+    return k
+end minloc
+
+func sort:
+    param a[]
+    param low
+    param high
+    local i
+    local k
+    i = low
+L3:
+    t7 = high - 1
+    t8 = i <= t7
+    ifFalse t8 goto L4
+    local t
+    param a
+    param i
+    param high
+    t9 = call minloc, 3
+    k = t9
+    t10 = a[k]
+    t = t10
+    t11 = a[i]
+    a[k] = t11
+    a[i] = t
+    t12 = i + 1
+    i = t12
+    goto L3
+L4:
+end sort
+
+func main:
+    local i
+    i = 0
+L5:
+    t13 = i < 10
+    ifFalse t13 goto L6
+    t14 = call input, 0
+    vet[i] = t14
+    t15 = i + 1
+    i = t15
+    goto L5
+L6:
+    param vet
+    param 0
+    param 10
+    call sort, 3
+    i = 0
+L7:
+    t16 = i < 10
+    ifFalse t16 goto L8
+    t17 = vet[i]
+    param t17
+    call output, 1
+    t18 = i + 1
+    i = t18
+    goto L7
+L8:
+end main
+==========================================================
+
 ========================================
 ARQUIVO: teste_duplicado.c
 ========================================
@@ -398,6 +488,27 @@ soma               function     global       NAO        0          1
 
 Nenhum erro semantico encontrado.
 
+========== CODIGO INTERMEDIARIO (TRES ENDERECOS) ==========
+
+func soma:
+    param a
+    param b
+    t0 = a + b
+    return t0
+end soma
+
+func main:
+    local resultado
+    param 10
+    param 20
+    t1 = call soma, 2
+    resultado = t1
+    param resultado
+    call output, 1
+    return
+end main
+==========================================================
+
 ========================================
 ARQUIVO: teste_funcao_declarada.c
 ========================================
@@ -491,6 +602,27 @@ calcular           function     global       NAO        0          1
 ======================================
 
 Nenhum erro semantico encontrado.
+
+========== CODIGO INTERMEDIARIO (TRES ENDERECOS) ==========
+
+func calcular:
+    param x
+    t0 = x > 0
+    ifFalse t0 goto L0
+    return x
+    goto L1
+L0:
+    return 0
+L1:
+end calcular
+
+func main:
+    local a
+    param 5
+    t1 = call calcular, 1
+    a = t1
+end main
+==========================================================
 
 ========================================
 ARQUIVO: teste_int_return.c
@@ -783,6 +915,25 @@ calcular           function     global       NAO        0          1
 
 Nenhum erro semantico encontrado.
 
+========== CODIGO INTERMEDIARIO (TRES ENDERECOS) ==========
+
+func calcular:
+    param x
+    t0 = x > 0
+    ifFalse t0 goto L0
+    x = 10
+L0:
+    return x
+end calcular
+
+func main:
+    local a
+    param 5
+    t1 = call calcular, 1
+    a = t1
+end main
+==========================================================
+
 ========================================
 ARQUIVO: teste_tipo_correto.c
 ========================================
@@ -866,6 +1017,37 @@ soma               function     global       NAO        0          1
 ======================================
 
 Nenhum erro semantico encontrado.
+
+========== CODIGO INTERMEDIARIO (TRES ENDERECOS) ==========
+
+func soma:
+    param a
+    param b
+    t0 = a + b
+    return t0
+end soma
+
+func primeiro:
+    param a[]
+    t1 = a[0]
+    return t1
+end primeiro
+
+func main:
+    local_array valores, 5
+    local resultado
+    param 10
+    param 20
+    t2 = call soma, 2
+    resultado = t2
+    param valores
+    t3 = call primeiro, 1
+    resultado = t3
+    param resultado
+    call output, 1
+    return
+end main
+==========================================================
 
 ========================================
 ARQUIVO: teste_tipos_errados.c
