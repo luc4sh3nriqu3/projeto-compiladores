@@ -1,0 +1,2 @@
+Testes finalizados!
+Resultados salvos em: resultados_testes.txt
